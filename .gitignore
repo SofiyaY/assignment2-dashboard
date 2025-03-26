@@ -1,2 +1,11 @@
 .DS_Store
 assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd.json
+# Default ignored files
+/shelf/
+/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+
