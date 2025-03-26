@@ -1,8 +1,10 @@
 package main
 
 import (
-  "fmt"
-  "net/http"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
 )
 
 //TIP <p>To run your code, right-click the code and select <b>Run</b>.</p> <p>Alternatively, click
@@ -10,15 +12,26 @@ import (
 
 func main() {
 
-  router := http.NewServeMux()
+	PORT := "8080"
 
-  //homepage
-  //  router.HandleFunc("/", homepageHandler)
+	// Making code more versatile
+	if os.Getenv("PORT") != "" {
+		PORT = os.Getenv("PORT")
+	}
 
-  //router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
-  //router.HandleFunc("/dashboard/v1/dashboards/", dashboardsHandler)
-    //router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
+	// Override port with default port if not provided (e.g. local deployment)
+	if PORT == "" {
+		log.Println("$PORT has not been set. Default: 8080")
+		PORT = "8080"
+	}
 
+	router := http.NewServeMux()
 
-  }
+	//homepage
+	//  router.HandleFunc("/", homepageHandler)
+
+	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
+	//router.HandleFunc("/dashboard/v1/dashboards/", dashboardsHandler)
+	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
+
 }
