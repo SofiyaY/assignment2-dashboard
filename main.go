@@ -91,7 +91,7 @@ func main() {
 	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
 	router.HandleFunc("/dashboard/v1/dashboards/", handlers.DashboardsHandler)
 	//router.HandleFunc("/dashboard/v1/notifications/", notificationsHandler)
-	router.HandleFunc("/dashboards/v1/status/", handlers.NewStatushandler)
+	router.Handle("/dashboards/v1/status/", handlers.NewStatushandler(client))
 	//router.HandleFunc("/dashboards/v1/extra/", extraHandler
 
 }
