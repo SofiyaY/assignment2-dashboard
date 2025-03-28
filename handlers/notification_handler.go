@@ -4,6 +4,7 @@ import (
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
 	"context"
+	"encoding/json"
 	"net/http"
 	"time"
 )
@@ -34,7 +35,30 @@ func (h *NotificationHandler) createWebhook() (*structs.Webhook, error) {
 	return &webhook, nil
 }
 
-// ServeHTTP handles incoming HTTP requests for NotificationHandler
-func (h *NotificationHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+// RegisterWebhook handles webhook registration (POST /dashboard/v1/notifications/)
+func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Request) {
+	// Checking if the request method is POST, since only POST requests are allowed for webhook registration
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
 
+	/* Declares a variable to store the incoming JSON request data,
+	which will be mapped to the Webhook struct */
+	var webhook structs.Webhook
+
+	/* Decode the JSON request body into the Webhook struct
+	so we can accept JSON input and validate that the request contains the required fields.*/
+	err := json.NewDecoder(r.Body).Decode(&webhook)
+	if err != nil {
+		http.Error(w, "Invalid request format", http.StatusBadRequest)
+		return
+	}
+
+	// Validate that required fields are not empty (event and url)
+	if webhook.URL == "" || webhook.Event == "" {
+		//If the request is invalid, return an error message
+		http.Error(w, "Missing required fields: url and event", http.StatusBadRequest)
+		return
+	}
 }
