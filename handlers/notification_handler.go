@@ -1,20 +1,12 @@
 package handlers
 
 import (
+	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
 	"context"
 	"net/http"
 	"time"
 )
-
-// Webhook struct represents the notification registration
-type Webhook struct {
-	ID        string    `json:"id,omitempty"` //Firestore generated ID
-	URL       string    `json:"url"`
-	Country   string    `json:"country,omitempty"` //if Country is an empty string or nil, it will not appear on the JSON output
-	Event     string    `json:"event"`
-	CreatedAt time.Time `json:"createdAt"` // Timestamp for unique ID
-}
 
 // NotificationHandler struct manages the webhook registrations
 type NotificationHandler struct {
@@ -27,10 +19,10 @@ func NewNotificationHandler(fs *firestore.Client) *NotificationHandler {
 }
 
 // createWebhook generates a Firestore document with a unique ID and stores it
-func (h *NotificationHandler) createWebhook() (*Webhook, error) {
+func (h *NotificationHandler) createWebhook() (*structs.Webhook, error) {
 	docRef := h.Firestore.Collection("webhooks").NewDoc()
 
-	webhook := Webhook{
+	webhook := structs.Webhook{
 		ID:        docRef.ID,  // Firestore-generated unique ID
 		CreatedAt: time.Now(), // Store the timestamp
 	}
