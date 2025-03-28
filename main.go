@@ -10,6 +10,7 @@ import (
 	_ "fmt"
 	_ "google.golang.org/api/iterator"
 	"google.golang.org/api/option"
+	"google.golang.org/genproto/googleapis/spanner/admin/database/v1"
 	_ "io"
 	"log"
 	"net/http"
@@ -29,21 +30,15 @@ storing and retrieval of content.
 var ctx context.Context
 var client *firestore.Client
 
-// Collection name in Firestore
-const collection = "students"
-
-// Message counter to produce some variation in content
-var ct = 0
-
 func main() {
 
 	// Firebase initialisation
-	ctx = context.Background()
+	ctx := context.Background()
 
 	// We use a service account, load credentials file that you downloaded from your project's settings menu.
 	// It should reside in your project directory.
 	// Make sure this file is git-ignored, since it is the access token to the database.
-	sa := option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd")
+	sa := option.WithCredentialsFile("assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd.json")
 	app, err := firebase.NewApp(ctx, nil, sa)
 	if err != nil {
 		log.Println(err)
@@ -70,6 +65,8 @@ func main() {
 		}
 	}()
 
+	log.Println("Firestore client initialized successfully!")
+
 	PORT := "8080"
 
 	// Making code more versatile
@@ -89,9 +86,9 @@ func main() {
 	//  router.HandleFunc("/", homepageHandler)
 
 	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
-	router.HandleFunc("/dashboard/v1/dashboards/", handlers.DashboardsHandler)
+	router.HandleFunc("/dashboard/v1/dashboards/", handlers.DashboardsHandler(client, ctx))
 	//router.HandleFunc("/dashboard/v1/notifications/", notificationsHandler)
-	router.HandleFunc("/dashboards/v1/status/", handlers.NewStatushandler)
-	//router.HandleFunc("/dashboards/v1/extra/", extraHandler
+	router.Handle("/dashboard/v1/status/", handlers.NewStatushandler(client))
+	//router.HandleFunc("/dashboard/v1/extra/", extraHandler
 
 }

@@ -4,7 +4,6 @@ import (
 	"Assigment2/status"
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
-	"context"
 	"encoding/json"
 	"net/http"
 )
@@ -23,16 +22,20 @@ func (h *StatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := context.Background()
+	// maybe this isn't needed since it is already in main.go
+	ctx := r.Context()
 
 	countriesAPI := status.PingURL("http://129.241.150.113:8080/v3.1/all")
-	meteoAPI := status.PingURL("https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&hourly=temerature_2m")
+	meteoAPI := status.PingURL("https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&hourly=temperature_2m")
 	currencyAPI := status.PingURL("http://129.241.150.113:9090/currency/NO")
 
 	webhooks := 0
 	notifStatus := 500
+
 	docs, err := h.Firestore.Collection("webhooks").Documents(ctx).GetAll()
 	if err != nil {
+		notifStatus = 500
+	} else {
 		webhooks = len(docs)
 		notifStatus = 200
 	}
