@@ -112,7 +112,7 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 
 	path := r.URL.Path
 	parts := strings.Split(path, "/")
-	iif
+	
 	if dashboardId != "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
