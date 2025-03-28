@@ -88,7 +88,12 @@ func main() {
 	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
 	router.HandleFunc("/dashboard/v1/dashboards/", handlers.DashboardsHandler(client, ctx))
 	//router.HandleFunc("/dashboard/v1/notifications/", notificationsHandler)
+<<<<<<< HEAD
 	router.Handle("/dashboard/v1/status/", handlers.NewStatushandler(client))
 	//router.HandleFunc("/dashboard/v1/extra/", extraHandler
+=======
+	router.Handle("/dashboards/v1/status/", handlers.NewStatushandler(client))
+	//router.HandleFunc("/dashboards/v1/extra/", extraHandler
+>>>>>>> origin/main
 
 }
