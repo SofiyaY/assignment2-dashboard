@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -77,4 +78,79 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(map[string]string{"id": webhook.ID})
+
+}
+
+// GetWebhookByID handles retrieving a specific webhook by its ID (GET /dashboard/v1/notifications/{id})
+func (h *NotificationHandler) GetWebhookByID(w http.ResponseWriter, r *http.Request) {
+	// Only allow GET requests
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Extract the ID from the URL path (after /dashboard/v1/notifications/{id})
+	parts := strings.Split(r.URL.Path, "/")
+	if len(parts) < 5 || parts[4] == "" {
+		http.Error(w, "Missing webhook ID", http.StatusBadRequest)
+		return
+	}
+	id := parts[4]
+
+	// Attempting to retrieve the document from Firestore by ID
+	doc, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())
+	if err != nil {
+		http.Error(w, "Webhook not found", http.StatusNotFound)
+		return
+	}
+
+	// Converting the Firestore document into a Webhook struct
+	var webhook structs.Webhook
+	err = doc.DataTo(&webhook)
+	if err != nil {
+		http.Error(w, "Failed to parse webhook data", http.StatusInternalServerError)
+		return
+	}
+
+	// Return the webhook as JSON
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(webhook)
+}
+
+// DeleteWebhookByID handles deleting a specific webhook (DELETE /dashboard/v1/notifications/{id})
+func (h *NotificationHandler) DeleteWebhookByID(w http.ResponseWriter, r *http.Request) {
+	// Only allow DELETE requests
+	if r.Method != http.MethodDelete {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Split the URL path by "/" to extract parts
+
+	parts := strings.Split(r.URL.Path, "/")
+
+	// Validate that the ID exists at the expected position
+	if len(parts) < 5 || parts[4] == "" {
+		http.Error(w, "Missing webhook ID", http.StatusBadRequest)
+		return
+	}
+	id := parts[4]
+
+	// Check if the webhook with given ID exists in Firestore
+	_, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())
+	if err != nil {
+		// If it doesn't exist, respond with 404
+		http.Error(w, "Webhook not found", http.StatusNotFound)
+		return
+	}
+
+	// Attempt to delete the webhook document from Firestore
+	if _, err := h.Firestore.Collection("webhooks").Doc(id).Delete(r.Context()); err != nil {
+		http.Error(w, "Failed to delete webhook", http.StatusInternalServerError)
+		return
+	}
+
+	// Respond with confirmation that deletion was successful
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]string{"message": "Webhook deleted successfully"})
 }

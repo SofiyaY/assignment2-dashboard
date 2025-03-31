@@ -5,18 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5f858586-8717-458d-a9d6-212a23767139" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/registration/generateID.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/registration/timeStamp.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/dashboards_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/dashboards_handler.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/handlers/registrations_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/registrations_handler.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handlers/notification_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/notification_handler.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/structs/dashboards.go" beforeDir="false" afterPath="$PROJECT_DIR$/structs/dashboards.go" afterDir="false" />
     </list>
-    <list id="fafdc9e0-0669-4e7a-8265-b52680ce7686" name="Changes by HP" comment="">
-      <change beforePath="$PROJECT_DIR$/handlers/status_handler.go" beforeDir="false" afterPath="$PROJECT_DIR$/handlers/status_handler.go" afterDir="false" />
-    </list>
+    <list id="fafdc9e0-0669-4e7a-8265-b52680ce7686" name="Changes by HP" comment="" />
     <list id="bec44513-f247-4e73-bddc-cb1c04820cc0" name="Changes by sofiy" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,10 +51,19 @@
     "last_opened_file_path": "/Users/katya/Desktop/NTNU/PROG2005/Assignment 2/assignment-2",
     "node.js.detected.package.eslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm"
   }
 }]]></component>
   <component name="RunManager">
+    <configuration default="true" type="GoApplicationRunConfiguration" factoryName="Go Application">
+      <module name="assignment-2" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <method v="2" />
+    </configuration>
     <configuration name="go build Assigment2" type="GoApplicationRunConfiguration" factoryName="Go Application" temporary="true" nameIsGenerated="true">
       <module name="assignment-2" />
       <working_directory value="$PROJECT_DIR$" />
@@ -69,6 +71,15 @@
       <package value="Assigment2" />
       <directory value="$PROJECT_DIR$" />
       <filePath value="$PROJECT_DIR$/main.go" />
+      <method v="2" />
+    </configuration>
+    <configuration default="true" type="GoTestRunConfiguration" factoryName="Go Test">
+      <module name="assignment-2" />
+      <working_directory value="$PROJECT_DIR$" />
+      <kind />
+      <directory value="$PROJECT_DIR$" />
+      <filePath value="$PROJECT_DIR$" />
+      <framework value="gotest" />
       <method v="2" />
     </configuration>
     <recent_temporary>
@@ -86,10 +97,35 @@
     </attachedChunks>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <servers />
+  </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VgoProject">
     <settings-migrated>true</settings-migrated>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/handlers/notification_handler.go</url>
+          <line>39</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>
