@@ -2,16 +2,21 @@ package structs
 
 import (
 	_ "cloud.google.com/go/firestore"
+	firestore "cloud.google.com/go/firestore/apiv1"
 	_ "firebase.google.com/go"
-	"time"
 )
 
+// DashboardHandler struct to hold Firestore client
+type DashboardHandler struct {
+	client *firestore.Client
+}
+
 type DashboardRegistration struct {
-	Country    string    `json:"country"`
-	IsoCode    string    `json:"isoCode"`
-	Features   Features  `json:"features"`
-	ID         float64   `json:"id"`
-	LastChange time.Time `json:"lastChange"`
+	Country    string   `json:"country"`
+	IsoCode    string   `json:"isoCode"`
+	Features   Features `json:"features"`
+	ID         string   `json:"id"`
+	LastChange string   `json:"lastChange"`
 }
 
 type Features struct {
