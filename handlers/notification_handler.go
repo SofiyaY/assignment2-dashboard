@@ -154,3 +154,34 @@ func (h *NotificationHandler) DeleteWebhookByID(w http.ResponseWriter, r *http.R
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"message": "Webhook deleted successfully"})
 }
+
+// GetAllWebhooks handles listing all registered webhooks (GET /dashboard/v1/notifications/)
+func (h *NotificationHandler) GetAllWebhooks(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Get all documents from Firestore collection "webhooks"
+	iter := h.Firestore.Collection("webhooks").Documents(r.Context())
+	defer iter.Stop()
+
+	var webhooks []structs.Webhook
+
+	// Loop through each document and convert it to a Webhook struct
+	for {
+		doc, err := iter.Next()
+		if err != nil {
+			break
+		}
+
+		var wh structs.Webhook
+		if err := doc.DataTo(&wh); err == nil {
+			webhooks = append(webhooks, wh)
+		}
+	}
+
+	// Return list of webhooks as JSON
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(webhooks)
+}
