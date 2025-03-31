@@ -61,4 +61,20 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 		http.Error(w, "Missing required fields: url and event", http.StatusBadRequest)
 		return
 	}
+
+	// Generating a new Firestore document with a unique ID
+	docRef := h.Firestore.Collection("webhooks").NewDoc()
+	webhook.ID = docRef.ID
+	webhook.CreatedAt = time.Now() // Added timestamp
+
+	// Storing the full webhook object in Firestore
+	if _, err := docRef.Set(context.Background(), webhook); err != nil {
+		http.Error(w, "Failed to store webhook", http.StatusInternalServerError)
+		return
+	}
+
+	// Returning the assigned ID in the response as JSON
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]string{"id": webhook.ID})
 }
