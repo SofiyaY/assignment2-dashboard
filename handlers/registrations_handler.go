@@ -66,7 +66,7 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 */
 /*
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
-*/
+
 func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
 	log.Println("Received " + r.Method + " request.")
