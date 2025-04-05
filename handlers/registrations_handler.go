@@ -3,13 +3,12 @@ package handlers
 import (
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
+	"context"
 	"encoding/json"
 	_ "errors"
 	_ "fmt"
-	"golang.org/x/net/context"
 	_ "google.golang.org/api/iterator"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"strings"
@@ -29,7 +28,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		}
 		switch r.Method {
 		case http.MethodGet:
-			viewDashboard(w, r, client, ctx)
+			//viewDashboard(w, r, client, ctx)
 		case http.MethodPut:
 			replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
@@ -63,12 +62,12 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 	return &DashboardHandler{client: client}
 }
 /*
-Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
+Reads a string from the body in plain-text and sends it to Firestore to be registered as a dashboard.
 */
-func addDashboard(w http.ResponseWriter, r *http.Request) {
+func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
 	log.Println("Received " + r.Method + " request.")
-	content, err := ioutil.ReadAll(r.Body)
+	content, err := io.ReadAll(r.Body)
 	if err != nil {
 		log.Println("Error reading body from POST request: %v", err)
 		http.Error(w, "Error reading body from POST request", http.StatusBadRequest)
@@ -86,24 +85,21 @@ func addDashboard(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
-		id, item, err := client.Collection(firestoreCollection).Add(ctx, dashboard)
+		id, item, err := client.Collection(structs.FirestoreCollection).Add(ctx, dashboard)
 		if err != nil {
 			log.Printf("Error adding dashboard: %v", err)
 			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
 			return
 		}
 
-		log.Println("dashbaors added")
-		log.Println("Added dashboard with id: %v", id)
-		log.Println(item)
-		log.Println("dashbaord id: %v", id.ID)
+		log.Println("Dashbaors added successfully!")
 		http.Error(w, id.ID, http.StatusOK)
 	}
 }
 
 /*
 Lists all the documents in the collection (see constant above) to the user.
-*/
+
 func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
 	log.Println("Received " + r.Method + " request.")
@@ -184,62 +180,61 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(dashboard)
 
-	*/
+*/
 
-	// Extract individual message
+// Extract individual message
 
-	// Retrieve specific message based on id (Firestore-generated hash)
-	/*res := client.Collection(collection).Doc(dashboardId)
+// Retrieve specific message based on id (Firestore-generated hash)
+/*res := client.Collection(collection).Doc(dashboardId)
 
-		// Retrieve reference to document
-		doc, err2 := res.Get(ctx)
-		if err2 != nil {
-			log.Println("Error extracting body of returned document of message " + dashboardId)
-			http.Error(w, "Error extracting body of returned document of message "+dashboardId, http.StatusInternalServerError)
+	// Retrieve reference to document
+	doc, err2 := res.Get(ctx)
+	if err2 != nil {
+		log.Println("Error extracting body of returned document of message " + dashboardId)
+		http.Error(w, "Error extracting body of returned document of message "+dashboardId, http.StatusInternalServerError)
+		return
+	}
+
+	// A message map with string keys. Each key is one field
+	rawContent := doc.Data()
+	s, err := json.Marshal(rawContent)
+	if err != nil {
+		log.Println("Error marshalling payload.")
+		http.Error(w, "Error marshalling payload.", http.StatusInternalServerError)
+		return
+	}
+	_, err3 := fmt.Fprintln(w, string(s)) // here we retrieve the field containing the originally stored payload
+	if err3 != nil {
+		log.Println("Error while writing response body of message " + dashboardId)
+		http.Error(w, "Error while writing response body of message "+dashboardId, http.StatusInternalServerError)
+		return
+	}
+} else {
+	// Collective retrieval of messages
+	iter := client.Collection(collection).Documents(ctx) // Loop through all entries in collection "messages"
+	// Consider refining with ordering (e.g., '.OrderBy("created", firestore.Asc)') and introducing limits (e.g., '.Limit(3)').
+
+	for {
+		doc, err := iter.Next()
+		if errors.Is(err, iterator.Done) {
+			break
+		}
+		if err != nil {
+			log.Printf("Failed to iterate: %v", err)
 			return
 		}
+		// Note: You can access the document ID using "doc.Ref.ID"
 
-		// A message map with string keys. Each key is one field
+		// Returns a map with string keys.
 		rawContent := doc.Data()
 		s, err := json.Marshal(rawContent)
+		_, err = fmt.Fprintln(w, string(s))
 		if err != nil {
-			log.Println("Error marshalling payload.")
-			http.Error(w, "Error marshalling payload.", http.StatusInternalServerError)
+			log.Println("Error while writing response body (Error: " + err.Error() + ")")
+			http.Error(w, "Error while writing response body (Error: "+err.Error()+")", http.StatusInternalServerError)
 			return
 		}
-		_, err3 := fmt.Fprintln(w, string(s)) // here we retrieve the field containing the originally stored payload
-		if err3 != nil {
-			log.Println("Error while writing response body of message " + dashboardId)
-			http.Error(w, "Error while writing response body of message "+dashboardId, http.StatusInternalServerError)
-			return
-		}
-	} else {
-		// Collective retrieval of messages
-		iter := client.Collection(collection).Documents(ctx) // Loop through all entries in collection "messages"
-		// Consider refining with ordering (e.g., '.OrderBy("created", firestore.Asc)') and introducing limits (e.g., '.Limit(3)').
-
-		for {
-			doc, err := iter.Next()
-			if errors.Is(err, iterator.Done) {
-				break
-			}
-			if err != nil {
-				log.Printf("Failed to iterate: %v", err)
-				return
-			}
-			// Note: You can access the document ID using "doc.Ref.ID"
-
-			// Returns a map with string keys.
-			rawContent := doc.Data()
-			s, err := json.Marshal(rawContent)
-			_, err = fmt.Fprintln(w, string(s))
-			if err != nil {
-				log.Println("Error while writing response body (Error: " + err.Error() + ")")
-				http.Error(w, "Error while writing response body (Error: "+err.Error()+")", http.StatusInternalServerError)
-				return
-			}
-		}*/
-}
+	}*/
 
 /*
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.

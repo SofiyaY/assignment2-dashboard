@@ -12,11 +12,9 @@ type DashboardHandler struct {
 }
 
 type DashboardRegistration struct {
-	Country    string   `json:"country" firestore:"country"`
-	IsoCode    string   `json:"isoCode" firestore:"isoCode"`
-	Features   Features `json:"features" firestore:"features"`
-	ID         string   `json:"id" firestore:"id"`
-	LastChange string   `json:"lastChange" firestore:"lastChange"`
+	Country  string   `json:"country" firestore:"country"`
+	IsoCode  string   `json:"isoCode" firestore:"isoCode"`
+	Features Features `json:"features" firestore:"features"`
 }
 type Features struct {
 	Temperature      bool     `json:"temperature" firestore:"temperature"`

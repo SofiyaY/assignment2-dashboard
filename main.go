@@ -5,18 +5,15 @@ import (
 
 	"cloud.google.com/go/firestore" // Firestore-specific support
 	"context"                       // State handling across API boundaries; part of native GoLang API
-	"encoding/json"
 	_ "encoding/json"
 	_ "errors"
 	firebase "firebase.google.com/go"
 	_ "firebase.google.com/go/auth"
 	"google.golang.org/api/option"
 	_ "io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"os"
-	"strings"
 	_ "time"
 )
 
@@ -32,54 +29,6 @@ storing and retrieval of content.
 var ctx context.Context
 var client *firestore.Client
 
-const firestoreCollection = "dashboards"
-
-/*
-Handler for all dashboard-related operations
-*/
-// HandleDashboardID handles specific dashboard actions (GET, PUT, DELETE)
-func HandleDashboardID(client *firestore.Client, ctx context.Context) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimPrefix(r.URL.Path, "/dashboard/v1/registrations/")
-		if id == "" || strings.Contains(id, "/") {
-			http.Error(w, "Invalid request", http.StatusBadRequest)
-			return
-		}
-		switch r.Method {
-		case http.MethodGet:
-			//viewDashboard(w, r, client, ctx)
-		case http.MethodPut:
-			//replaceDashboard(w, r, client, ctx)
-		case http.MethodDelete:
-			//deleteDashboard(w, r, client, ctx)
-		default:
-			log.Println("Unsupported request method " + r.Method)
-			http.Error(w, "Unsupported request method "+r.Method, http.StatusMethodNotAllowed)
-			return
-		}
-	}
-}
-
-// HandleDashboard handles dashboard actions for creating (POST) and viewing (GET) dashboards
-func HandleDashboard(w http.ResponseWriter, r *http.Request) {
-	switch r.Method {
-	case http.MethodPost:
-		addDashboard(w, r)
-	case http.MethodGet:
-		//viewDashboards(w, r, client, ctx)
-	default:
-		log.Println("Unsupported request method " + r.Method)
-		http.Error(w, "Unsupported request method "+r.Method, http.StatusMethodNotAllowed)
-		return
-	}
-}
-
-// NewDashboardHandler initializes a new handler with Firestore client
-/*func DashboardHandler(client *firestore.Client) *DashboardHandler {
-	return &DashboardHandler{client: client}
-}
-*/
-
 func main() {
 
 	// Firebase initialisation
@@ -88,7 +37,7 @@ func main() {
 	// We use a service account, load credentials file that you downloaded from your project's settings menu.
 	// It should reside in your project directory.
 	// Make sure this file is git-ignored, since it is the access token to the database.
-	opt := option.WithCredentialsFile("./assignment-2-ddecb-firebase-adminsdk-fbsvc-8319fa2974.json")
+	opt := option.WithCredentialsFile("./assignment-2-ddecb-firebase-adminsdk-fbsvc-a5351324e0.json")
 	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
 		log.Printf("error initializing app: %v", err)
@@ -97,9 +46,9 @@ func main() {
 
 	// Instantiate client
 	client, err = app.Firestore(ctx)
-
-	// Alternative setup, directly through Firestore (without initial reference to Firebase); but requires Project ID; useful if multiple projects are used
-	// client, err := firestore.NewClient(ctx, projectID)
+	if ctx == nil {
+		log.Fatal("context is nil")
+	}
 
 	// Check whether there is an error when connecting to Firestore
 	if err != nil {
@@ -131,12 +80,9 @@ func main() {
 	//  router.HandleFunc("/", homepageHandler)
 
 	//router.HandleFunc("/dashboard/v1/registrations/", registrationHandler)
-	router.HandleFunc("/dashboard/v1/dashboards/", HandleDashboard)
+	router.HandleFunc("/dashboard/v1/dashboards/", handlers.HandleDashboard(client, ctx))
 	//router.HandleFunc("/dashboard/v1/notifications/", notificationsHandler) <<<<<<< HEAD
 	router.Handle("/dashboard/v1/status/", handlers.NewStatushandler(client))
-	//router.HandleFunc("/dashboard/v1/extra/", extraHandler =======
-	router.Handle("/dashboards/v1/status/", handlers.NewStatushandler(client))
-	//router.HandleFunc("/dashboards/v1/extra/", extraHandler >>>>>>> origin/main
 
 	log.Fatal(http.ListenAndServe(":"+PORT, router))
 }
