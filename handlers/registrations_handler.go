@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"Assigment2/registration"
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
 	"encoding/json"
@@ -10,7 +9,6 @@ import (
 	"golang.org/x/net/context"
 	_ "google.golang.org/api/iterator"
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
 	"strings"
