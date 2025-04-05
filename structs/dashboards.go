@@ -12,19 +12,18 @@ type DashboardHandler struct {
 }
 
 type DashboardRegistration struct {
-	Country    string   `json:"country"`
-	IsoCode    string   `json:"isoCode"`
-	Features   Features `json:"features"`
-	ID         string   `json:"id"`
-	LastChange string   `json:"lastChange"`
+	Country    string   `json:"country" firestore:"country"`
+	IsoCode    string   `json:"isoCode" firestore:"isoCode"`
+	Features   Features `json:"features" firestore:"features"`
+	ID         string   `json:"id" firestore:"id"`
+	LastChange string   `json:"lastChange" firestore:"lastChange"`
 }
-
 type Features struct {
-	Temperature      bool     `json:"temperature"`
-	Precipitation    bool     `json:"precipitation"`
-	Capital          bool     `json:"capital"`
-	Coordinates      bool     `json:"coordinates"`
-	Population       bool     `json:"population"`
-	Area             bool     `json:"area"`
-	TargetCurrencies []string `json:"targetCurrencies"`
+	Temperature      bool     `json:"temperature" firestore:"temperature"`
+	Precipitation    bool     `json:"precipitation" firestore:"precipitation"`
+	Capital          bool     `json:"capital" firestore:"capital"`
+	Coordinates      bool     `json:"coordinates" firestore:"coordinates"`
+	Population       bool     `json:"population" firestore:"population"`
+	Area             bool     `json:"area" firestore:"area"`
+	TargetCurrencies []string `json:"targetCurrencies" firestore:"targetCurrencies"`
 }

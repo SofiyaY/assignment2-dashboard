@@ -2,6 +2,7 @@ package main
 
 import (
 	"Assigment2/handlers"
+
 	"cloud.google.com/go/firestore" // Firestore-specific support
 	"context"                       // State handling across API boundaries; part of native GoLang API
 	"encoding/json"
@@ -73,66 +74,11 @@ func HandleDashboard(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-type DashboardRegistration struct {
-	Country    string   `json:"country" firestore:"country"`
-	IsoCode    string   `json:"isoCode" firestore:"isoCode"`
-	Features   Features `json:"features" firestore:"features"`
-	ID         string   `json:"id" firestore:"id"`
-	LastChange string   `json:"lastChange" firestore:"lastChange"`
-}
-type Features struct {
-	Temperature      bool     `json:"temperature" firestore:"temperature"`
-	Precipitation    bool     `json:"precipitation" firestore:"precipitation"`
-	Capital          bool     `json:"capital" firestore:"capital"`
-	Coordinates      bool     `json:"coordinates" firestore:"coordinates"`
-	Population       bool     `json:"population" firestore:"population"`
-	Area             bool     `json:"area" firestore:"area"`
-	TargetCurrencies []string `json:"targetCurrencies" firestore:"targetCurrencies"`
-}
-
 // NewDashboardHandler initializes a new handler with Firestore client
 /*func DashboardHandler(client *firestore.Client) *DashboardHandler {
 	return &DashboardHandler{client: client}
 }
 */
-/*
-Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
-*/
-func addDashboard(w http.ResponseWriter, r *http.Request) {
-
-	log.Println("Received " + r.Method + " request.")
-	content, err := ioutil.ReadAll(r.Body)
-	if err != nil {
-		log.Println("Error reading body from POST request: %v", err)
-		http.Error(w, "Error reading body from POST request", http.StatusBadRequest)
-		return
-	}
-
-	if len(content) == 0 {
-		log.Println("Empty body")
-		return
-	} else {
-		dashboard := DashboardRegistration{}
-		err = json.Unmarshal(content, &dashboard)
-		if err != nil {
-			log.Printf("Error unmarshalling body from POST request: %v", err)
-			http.Error(w, "Invalid JSON", http.StatusBadRequest)
-			return
-		}
-		id, item, err := client.Collection(firestoreCollection).Add(ctx, dashboard)
-		if err != nil {
-			log.Printf("Error adding dashboard: %v", err)
-			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
-			return
-		}
-
-		log.Println("dashbaors added")
-		log.Println("Added dashboard with id: %v", id)
-		log.Println(item)
-		log.Println("dashbaord id: %v", id.ID)
-		http.Error(w, id.ID, http.StatusOK)
-	}
-}
 
 func main() {
 

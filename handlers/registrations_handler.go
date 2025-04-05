@@ -63,39 +63,43 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 /*func DashboardHandler(client *firestore.Client) *DashboardHandler {
 	return &DashboardHandler{client: client}
 }
-*/
 /*
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
-
-func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
+*/
+func addDashboard(w http.ResponseWriter, r *http.Request) {
 
 	log.Println("Received " + r.Method + " request.")
-
-	var dashboard structs.DashboardRegistration
-	_, err := ioutil.ReadAll(r.Body)
+	content, err := ioutil.ReadAll(r.Body)
 	if err != nil {
-		log.Println(err)
-		http.Error(w, "Error reading request body: "+err.Error(), http.StatusBadRequest)
+		log.Println("Error reading body from POST request: %v", err)
+		http.Error(w, "Error reading body from POST request", http.StatusBadRequest)
 		return
 	}
 
-	dashboard.ID = registration.GenarateID()
-	dashboard.LastChange = registration.TimeStamp()
-
-	_, err = client.Collection("dashboards").Doc(dashboard.ID).Set(ctx, dashboard)
-	if err != nil {
-		log.Println(err)
-		http.Error(w, "Error saving the dashboard to Firestore"+err.Error(), http.StatusInternalServerError)
+	if len(content) == 0 {
+		log.Println("Empty body")
 		return
+	} else {
+		dashboard := DashboardRegistration{}
+		err = json.Unmarshal(content, &dashboard)
+		if err != nil {
+			log.Printf("Error unmarshalling body from POST request: %v", err)
+			http.Error(w, "Invalid JSON", http.StatusBadRequest)
+			return
+		}
+		id, item, err := client.Collection(firestoreCollection).Add(ctx, dashboard)
+		if err != nil {
+			log.Printf("Error adding dashboard: %v", err)
+			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
+			return
+		}
+
+		log.Println("dashbaors added")
+		log.Println("Added dashboard with id: %v", id)
+		log.Println(item)
+		log.Println("dashbaord id: %v", id.ID)
+		http.Error(w, id.ID, http.StatusOK)
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{
-		"id":         dashboard.ID,
-		"lastChange": dashboard.LastChange,
-	})
-
 }
 
 /*
