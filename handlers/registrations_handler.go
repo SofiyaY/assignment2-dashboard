@@ -6,11 +6,9 @@ import (
 	"cloud.google.com/go/firestore"
 	"encoding/json"
 	_ "errors"
-	firebase "firebase.google.com/go"
 	_ "fmt"
 	"golang.org/x/net/context"
 	_ "google.golang.org/api/iterator"
-	"google.golang.org/api/option"
 	"io"
 	"io/ioutil"
 	"log"
@@ -112,33 +110,16 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 
 	path := r.URL.Path
 	parts := strings.Split(path, "/")
-	
-	if dashboardId != "" {
+	if len(parts) < 5 {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
 	}
 
-	//maybe this isn't needed because it's already in main.go
-	ctx := r.Context()
+	dashboardId := parts[4]
 
-	//conect to firestore
-	app, err := firebase.NewApp(ctx, nil, option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd"))
-	if err != nil {
-		log.Println("Failed to initialize Firebase client", err)
-		http.Error(w, "Failed to initialize Firebase client.", http.StatusInternalServerError)
-		return
-	}
-
-	client, err := app.Firestore(ctx)
-	if err != nil {
-		log.Println("Failed to create firestore client", err)
-		http.Error(w, "Failed to create Firestore client.", http.StatusInternalServerError)
-		return
-	}
-	defer client.Close()
-
-	//get the document by ID
-	doc, err = client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
+	//fetch document from firestore
+	//kan være jeg skal vruke "dashboard_registrations"
+	doc, err := client.Collection("dashboards").Doc(dashboardId).Get(ctx)
 	if err != nil {
 		log.Println("Dashboard not found:", err)
 		http.Error(w, "Dashboard not found.", http.StatusNotFound)
@@ -147,15 +128,60 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 
 	var dashboard structs.DashboardRegistration
 	if err := doc.DataTo(&dashboard); err != nil {
-		log.Println("Error decoding Firestore document:", err)
-		http.Error(w, "Errro decoding dashboard data", http.StatusInternalServerError)
+		log.Println("Failed to decode Firestore document:", err)
+		http.Error(w, "Error devoding dashboard data", http.StatusInternalServerError)
 		return
 	}
 
-	dashboard.ID = doc.Ref.ID //This is to include ID from Firestore
+	dashboard.ID = doc.Ref.ID
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(dashboard)
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(dashboard); err != nil {
+		log.Println("Dailed to encode JSON response:", err)
+		http.Error(w, "Failed to encode JSON response", http.StatusInternalServerError)
+	}
+	/*
+		//maybe this isn't needed because it's already in main.go
+		ctx := r.Context()
+
+		//conect to firestore
+		app, err := firebase.NewApp(ctx, nil, option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd"))
+		if err != nil {
+			log.Println("Failed to initialize Firebase client", err)
+			http.Error(w, "Failed to initialize Firebase client.", http.StatusInternalServerError)
+			return
+		}
+
+		client, err := app.Firestore(ctx)
+		if err != nil {
+			log.Println("Failed to create firestore client", err)
+			http.Error(w, "Failed to create Firestore client.", http.StatusInternalServerError)
+			return
+		}
+		defer client.Close()
+
+		//get the document by ID
+		doc, err = client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
+		if err != nil {
+			log.Println("Dashboard not found:", err)
+			http.Error(w, "Dashboard not found.", http.StatusNotFound)
+			return
+		}
+
+		var dashboard structs.DashboardRegistration
+		if err := doc.DataTo(&dashboard); err != nil {
+			log.Println("Error decoding Firestore document:", err)
+			http.Error(w, "Errro decoding dashboard data", http.StatusInternalServerError)
+			return
+		}
+
+		dashboard.ID = doc.Ref.ID //This is to include ID from Firestore
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(dashboard)
+
+	*/
 
 	// Extract individual message
 

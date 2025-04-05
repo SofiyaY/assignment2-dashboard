@@ -22,10 +22,10 @@ func (h *StatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-<<<<<<< HEAD
+	//<<<<<<< HEAD
 	// maybe this isn't needed since it is already in main.go
-=======
->>>>>>> origin/main
+	//=======
+	//>>>>>>> origin/main
 	ctx := r.Context()
 
 	countriesAPI := status.PingURL("http://129.241.150.113:8080/v3.1/all")
