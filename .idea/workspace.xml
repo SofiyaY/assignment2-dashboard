@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5f858586-8717-458d-a9d6-212a23767139" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/structs/dashboards.go" beforeDir="false" afterPath="$PROJECT_DIR$/structs/dashboards.go" afterDir="false" />
-    </list>
+    <list default="true" id="5f858586-8717-458d-a9d6-212a23767139" name="Changes" comment="" />
     <list id="fafdc9e0-0669-4e7a-8265-b52680ce7686" name="Changes by HP" comment="" />
     <list id="bec44513-f247-4e73-bddc-cb1c04820cc0" name="Changes by sofiy" comment="" />
     <option name="SHOW_DIALOG" value="false" />
