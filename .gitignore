@@ -1,6 +1,6 @@
 /.DS_Store
 assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd.json
-/.idea
+.idea/
 # Default ignored files
 /shelf/
 /workspace.xml
@@ -9,4 +9,5 @@ assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd.json
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+
 

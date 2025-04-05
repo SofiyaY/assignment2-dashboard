@@ -9,6 +9,7 @@ import (
 	"golang.org/x/net/context"
 	_ "google.golang.org/api/iterator"
 	"io"
+	"io/ioutil"
 	"log"
 	"net/http"
 	"strings"
@@ -78,7 +79,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request) {
 		log.Println("Empty body")
 		return
 	} else {
-		dashboard := DashboardRegistration{}
+		dashboard := structs.DashboardRegistration{}
 		err = json.Unmarshal(content, &dashboard)
 		if err != nil {
 			log.Printf("Error unmarshalling body from POST request: %v", err)
