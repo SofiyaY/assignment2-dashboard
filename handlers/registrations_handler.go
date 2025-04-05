@@ -93,6 +93,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 		}
 
 		log.Println("Dashbaors added successfully!")
+		log.Println(item)
 		http.Error(w, id.ID, http.StatusOK)
 	}
 }
