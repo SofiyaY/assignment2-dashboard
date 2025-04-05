@@ -7,11 +7,13 @@ import (
 	"encoding/json"
 	_ "errors"
 	_ "fmt"
+	"google.golang.org/api/iterator"
 	_ "google.golang.org/api/iterator"
 	"io"
 	"log"
 	"net/http"
 	"strings"
+	"time"
 	_ "time"
 )
 
@@ -67,6 +69,7 @@ Reads a string from the body in plain-text and sends it to Firestore to be regis
 func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
 	log.Println("Received " + r.Method + " request.")
+	// very generic way of reading body; should be customized to specific use case
 	content, err := io.ReadAll(r.Body)
 	if err != nil {
 		log.Println("Error reading body from POST request: %v", err)
@@ -85,7 +88,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
-		id, item, err := client.Collection(structs.FirestoreCollection).Add(ctx, dashboard)
+		id, item, err := client.Collection(FirestoreCollection).Add(ctx, dashboard)
 		if err != nil {
 			log.Printf("Error adding dashboard: %v", err)
 			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
@@ -141,47 +144,47 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		log.Println("Dailed to encode JSON response:", err)
 		http.Error(w, "Failed to encode JSON response", http.StatusInternalServerError)
 	}
-	/*
-		//maybe this isn't needed because it's already in main.go
-		ctx := r.Context()
 
-		//conect to firestore
-		app, err := firebase.NewApp(ctx, nil, option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd"))
-		if err != nil {
-			log.Println("Failed to initialize Firebase client", err)
-			http.Error(w, "Failed to initialize Firebase client.", http.StatusInternalServerError)
-			return
-		}
+	//maybe this isn't needed because it's already in main.go
+	ctx := r.Context()
 
-		client, err := app.Firestore(ctx)
-		if err != nil {
-			log.Println("Failed to create firestore client", err)
-			http.Error(w, "Failed to create Firestore client.", http.StatusInternalServerError)
-			return
-		}
-		defer client.Close()
+	//conect to firestore
+	app, err := firebase.NewApp(ctx, nil, option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd"))
+	if err != nil {
+		log.Println("Failed to initialize Firebase client", err)
+		http.Error(w, "Failed to initialize Firebase client.", http.StatusInternalServerError)
+		return
+	}
 
-		//get the document by ID
-		doc, err = client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
-		if err != nil {
-			log.Println("Dashboard not found:", err)
-			http.Error(w, "Dashboard not found.", http.StatusNotFound)
-			return
-		}
+	client, err := app.Firestore(ctx)
+	if err != nil {
+		log.Println("Failed to create firestore client", err)
+		http.Error(w, "Failed to create Firestore client.", http.StatusInternalServerError)
+		return
+	}
+	defer client.Close()
 
-		var dashboard structs.DashboardRegistration
-		if err := doc.DataTo(&dashboard); err != nil {
-			log.Println("Error decoding Firestore document:", err)
-			http.Error(w, "Errro decoding dashboard data", http.StatusInternalServerError)
-			return
-		}
+	//get the document by ID
+	doc, err = client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
+	if err != nil {
+		log.Println("Dashboard not found:", err)
+		http.Error(w, "Dashboard not found.", http.StatusNotFound)
+		return
+	}
 
-		dashboard.ID = doc.Ref.ID //This is to include ID from Firestore
+	var dashboard structs.DashboardRegistration
+	if err := doc.DataTo(&dashboard); err != nil {
+		log.Println("Error decoding Firestore document:", err)
+		http.Error(w, "Errro decoding dashboard data", http.StatusInternalServerError)
+		return
+	}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(dashboard)
+	dashboard.ID = doc.Ref.ID //This is to include ID from Firestore
 
-*/
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(dashboard)
+
+}*/
 
 // Extract individual message
 
@@ -243,30 +246,54 @@ Reads a string from the body in plain-text and sends it to Firestore to be regis
 func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
 	log.Println("Received " + r.Method + " request.")
+	// or items:
+	content := client.Collection(FirestoreCollection).Documents(ctx)
 
-	// very generic way of reading body; should be customized to specific use case
-	content, err := io.ReadAll(r.Body)
-	if err != nil {
-		log.Println("Reading payload from body failed.")
-		http.Error(w, "Reading payload failed.", http.StatusInternalServerError)
-		return
+	var dashboards []struct {
+		ID         string           `json:"id"`
+		Country    string           `json:"country"`
+		IsoCode    string           `json:"isoCode"`
+		Features   structs.Features `json:"features"`
+		LastChange string           `json:"lastChange"`
 	}
-	log.Println("Received request to add document for content ", string(content))
-	if len(string(content)) == 0 {
-		log.Println("Content appears to be empty.")
-		http.Error(w, "Your payload (to be stored as document) appears to be empty. Ensure to terminate URI with /.", http.StatusBadRequest)
-		return
-	} else {
-		// Add element in embedded structure.
-		// Note: this structure is defined by the client, not the server!; it exemplifies the use of a complex structure
-		// and illustrates how you can use Firestore features such as Firestore timestamps.
-		s := structs.DashboardRegistration{}
-		err := json.Unmarshal(content, &s)
+
+	for {
+		doc, err := content.Next()
 		if err != nil {
-			log.Println("Error unmarshalling payload.")
-			http.Error(w, "Error unmarshalling payload.", http.StatusInternalServerError)
+			if err == iterator.Done {
+				break
+			}
+			log.Println("Error iterating dashboards: %v", err)
+			http.Error(w, "Error iterating dashboards", http.StatusInternalServerError)
 			return
 		}
+		var dashboard structs.DashboardRegistration
+		if err := doc.DataTo(&dashboard); err != nil {
+			log.Println("Error converting dashboard to struct: %v", err)
+			http.Error(w, "Error converting dashboard to struct", http.StatusInternalServerError)
+			return
+		}
+
+		dashboards = append(dashboards, struct {
+			ID         string           `json:"id"`
+			Country    string           `json:"country"`
+			IsoCode    string           `json:"isoCode"`
+			Features   structs.Features `json:"features"`
+			LastChange string           `json:"lastChange"`
+		}{
+			ID:         doc.Ref.ID,
+			Country:    dashboard.Country,
+			IsoCode:    dashboard.IsoCode,
+			Features:   dashboard.Features,
+			LastChange: time.Now().Format("20060102 15:04"), // needs work to perform correctly!!! and also maby use this format? ("2006-01-02 15:04"), easier to read
+		})
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(dashboards); err != nil {
+		log.Println("Error encoding dashboards: %v", err)
+		http.Error(w, "Error encoding dashboards", http.StatusInternalServerError)
 	}
 }
 
@@ -286,7 +313,7 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request, client *firestore.C
 }
 
 /*
-Lists all the documents in the collection (see constant above) to the user.
+Lists all the documents in the collection (see constant above) to the user. EDIT FUNCTION
 */
 func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
@@ -299,4 +326,6 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 		// Extract individual message
 
 	}
+
+	// !!! NB/Viktig: LastChange: time.Now().Format("20060102 15:04")!!!
 }
