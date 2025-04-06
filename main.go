@@ -80,7 +80,7 @@ func main() {
 	router.HandleFunc("/", handlers.HomepageHandler)
 	router.HandleFunc("/dashboard/v1/registrations/", handlers.HandleDashboard(client, ctx))
 	router.HandleFunc("/dashboard/v1/registrations/{id}", handlers.HandleDashboardID(client, ctx))
-	router.HandleFunc("/dashboard/v1/dashboards/{id}", handlers.RetrieveDashboad)
+	router.HandleFunc("/dashboard/v1/dashboards/{id}", handlers.RetrieveDashboad(client, ctx))
 	//router.HandleFunc("/dashboard/v1/notifications/", handlers.NewNotificationHandler)
 	router.Handle("/dashboard/v1/status/", handlers.NewStatushandler(client))
 

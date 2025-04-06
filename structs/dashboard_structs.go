@@ -31,25 +31,25 @@ type Features struct {
 
 // Struct for the populated dashboards
 type PopulatedDashboard struct {
-	Country       string            `json:"country" firestore:"country"`
-	IsoCode       string            `json:"isoCode" firestore:"isoCode"`
-	Features      PopulatedFeatures `json:"features" firestore:"features"`
-	LastRetrieval string            `json:"lastRetrieval" firestore:"lastRetrieval"`
+	Country       string            `json:"country"`
+	IsoCode       string            `json:"isoCode"`
+	Features      PopulatedFeatures `json:"features"`
+	LastRetrieval string            `json:"lastRetrieval"`
 }
 
 // Populated dashboard features
 type PopulatedFeatures struct {
-	Temperature      float64              `json:"temperature" firestore:"temperature"`
-	Precipitation    float64              `json:"precipitation" firestore:"precipitation"`
-	Capital          string               `json:"capital" firestore:"capital"`
-	Coordinates      PopulatedCoordinates `json:"coordinates" firestore:"coordinates"`
-	Population       int                  `json:"population" firestore:"population"`
-	Area             float64              `json:"area" firestore:"area"`
-	TargetCurrencies map[string]float64   `json:"targetCurrencies" firestore:"targetCurrencies"`
+	Temperature      *float64              `json:"temperature"` // Reference because this way we can indicate that the value is not set, and not just returning 0.0!!
+	Precipitation    *float64              `json:"precipitation"`
+	Capital          *string               `json:"capital"`
+	Coordinates      *PopulatedCoordinates `json:"coordinates"`
+	Population       *int                  `json:"population"`
+	Area             *float64              `json:"area"`
+	TargetCurrencies *map[string]float64   `json:"targetCurrencies"`
 }
 
 // Struct for the coordinates for the populated features
 type PopulatedCoordinates struct {
-	Latitude  float64 `json:"latitude" firestore:"latitude"`
-	Longitude float64 `json:"longitude" firestore:"longitude"`
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
 }
