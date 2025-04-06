@@ -155,33 +155,40 @@ func (h *NotificationHandler) DeleteWebhookByID(w http.ResponseWriter, r *http.R
 	json.NewEncoder(w).Encode(map[string]string{"message": "Webhook deleted successfully"})
 }
 
+
 // GetAllWebhooks handles listing all registered webhooks (GET /dashboard/v1/notifications/)
 func (h *NotificationHandler) GetAllWebhooks(w http.ResponseWriter, r *http.Request) {
+	// Only allow GET requests
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	// Get all documents from Firestore collection "webhooks"
-	iter := h.Firestore.Collection("webhooks").Documents(r.Context())
-	defer iter.Stop()
+	// Attempt to fetch all documents from the "webhooks" collection in Firestore
+	docs, err := h.Firestore.Collection("webhooks").Documents(r.Context()).GetAll()
+	if err != nil {
+		// If there's an error retrieving data, return a 500 Internal Server Error
+		http.Error(w, "Failed to retrieve webhooks", http.StatusInternalServerError)
+		return
+	}
 
+	// Slice to store all decoded webhook entries
 	var webhooks []structs.Webhook
 
-	// Loop through each document and convert it to a Webhook struct
-	for {
-		doc, err := iter.Next()
-		if err != nil {
-			break
-		}
+	// Loop through each Firestore document
+	for _, doc := range docs {
+		var webhook structs.Webhook
 
-		var wh structs.Webhook
-		if err := doc.DataTo(&wh); err == nil {
-			webhooks = append(webhooks, wh)
+		// Try to convert Firestore document data into a Webhook struct
+		if err := doc.DataTo(&webhook); err == nil {
+			// If successful, append the webhook to our slice
+			webhooks = append(webhooks, webhook)
 		}
 	}
 
-	// Return list of webhooks as JSON
+	// Set the Content-Type header so the client knows we're returning JSON
 	w.Header().Set("Content-Type", "application/json")
+
+	// Encode the slice of webhooks as a JSON response
 	json.NewEncoder(w).Encode(webhooks)
 }
