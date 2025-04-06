@@ -192,3 +192,45 @@ func (h *NotificationHandler) GetAllWebhooks(w http.ResponseWriter, r *http.Requ
 	// Encode the slice of webhooks as a JSON response
 	json.NewEncoder(w).Encode(webhooks)
 }
+
+// TriggerWebhooks finds and notifies all matching webhooks for a specific event and country.
+// It sends a POST request with event details to each matching webhook URL.
+func (h *NotificationHandler) TriggerWebhooks(event, country string) {
+	// Retrieve all webhook documents from Firestore
+	docs, err := h.Firestore.Collection("webhooks").Documents(context.Background()).GetAll()
+	if err != nil {
+		// If retrieval fails, just log and return (don't break the service)
+		return
+	}
+
+	// Loop through all webhook documents
+	for _, doc := range docs {
+		var webhook structs.Webhook
+		if err := doc.DataTo(&webhook); err != nil {
+			// Skip any document we fail to parse
+			continue
+		}
+
+		// Check if the webhook is registered for the given event
+		if webhook.Event != event {
+			continue
+		}
+
+		// If the webhook has a country filter, it must match the given country
+		if webhook.Country != "" && webhook.Country != country {
+			continue
+		}
+
+		// Prepare JSON payload to send to the webhook
+		payload := map[string]string{
+			"id":      webhook.ID,
+			"country": country,
+			"event":   event,
+			"time":    time.Now().Format("20060102 15:04"), // time at which the event occurred
+		}
+		jsonBody, _ := json.Marshal(payload)
+
+		// Send POST request to the webhook URL (in a goroutine)
+		go http.Post(webhook.URL, "application/json", strings.NewReader(string(jsonBody)))
+	}
+}
