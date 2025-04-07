@@ -30,11 +30,11 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		}
 		switch r.Method {
 		case http.MethodGet:
-			//viewDashboard(w, r, client, ctx)
+			//viewDashboard(w, r, client, ctx, id)
 		case http.MethodPut:
 			replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
-			deleteDashboard(w, r, client, ctx)
+			deleteDashboard(w, r, client, ctx, id)
 		default:
 			log.Println("Unsupported request method " + r.Method)
 			http.Error(w, "Unsupported request method "+r.Method, http.StatusMethodNotAllowed)
@@ -300,16 +300,45 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 /*
 Lists all the documents in the collection (see constant above) to the user.
 */
-func deleteDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
+func deleteDashboard(w http.ResponseWriter, r *http.Request,
+	client *firestore.Client, ctx context.Context, dashboardId string) {
 
-	log.Println("Received " + r.Method + " request.")
+	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
 
 	// Test for embedded message ID
-	dashboardId := r.PathValue("id")
+	//dashboardId := r.PathValue("id")
 
 	if dashboardId != "" {
+		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
+		return
 		//
 	}
+	docRef := client.Collection("dashboard_registrations").Doc(dashboardId)
+
+	//first check if the document exists
+	doc, err := docRef.Get(ctx)
+	if err != nil {
+		log.Println("Dashboard not found", err)
+		http.Error(w, "Dashboard not found", http.StatusNotFound)
+		return
+	}
+
+	//Webhook
+	var dashboard structs.DashboardRegistration
+	if err := doc.DataTo(&dashboard); err != nil {
+		log.Println("Error decoding Firestore document:", err)
+		http.Error(w, "Error decoding dashboard data", http.StatusInternalServerError)
+		return
+	}
+	_, err = docRef.Delete(ctx)
+	if err != nil {
+		log.Println("Failed to delete dashboard:", err)
+		http.Error(w, "Failed to delete dashboard", http.StatusInternalServerError)
+		return
+	}
+	//trogger for deletiom, webhook
+	//go TriggerWebhook(dashboard.Webhooks, dashboardId, "DELETE")
+	w.WriteHeader(http.StatusNoContent)
 }
 
 /*
