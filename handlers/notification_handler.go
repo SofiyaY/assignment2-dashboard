@@ -111,13 +111,6 @@ func (h *NotificationHandler) GetWebhookByID(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	// Extract the ID from the URL path (after /dashboard/v1/notifications/{id})
-	parts := strings.Split(r.URL.Path, "/")
-	if len(parts) < 5 || parts[4] == "" {
-		http.Error(w, "Missing webhook ID", http.StatusBadRequest)
-		return
-	}
-	id = parts[4]
 
 	// Attempting to retrieve the document from Firestore by ID
 	doc, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())
@@ -147,16 +140,6 @@ func (h *NotificationHandler) DeleteWebhookByID(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	// Split the URL path by "/" to extract parts
-
-	parts := strings.Split(r.URL.Path, "/")
-
-	// Validate that the ID exists at the expected position
-	if len(parts) < 5 || parts[4] == "" {
-		http.Error(w, "Missing webhook ID", http.StatusBadRequest)
-		return
-	}
-	id = parts[4]
 
 	// Check if the webhook with given ID exists in Firestore
 	_, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())
