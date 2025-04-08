@@ -24,6 +24,7 @@ Handler for all dashboard-related operations
 func HandleDashboardID(client *firestore.Client, ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := strings.TrimPrefix(r.URL.Path, "/dashboard/v1/registrations/")
+
 		if id == "" || strings.Contains(id, "/") {
 			http.Error(w, "Invalid request", http.StatusBadRequest)
 			return
@@ -228,15 +229,23 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 
 	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
 
+	/*parts := strings.Split(path, "/")
+	if len(parts) < 5 || parts[4] == "" {
+		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
+		return
+	}
+	dashboardId := parts[4]
+	*/
 	// Test for embedded message ID
 	//dashboardId := r.PathValue("id")
 
-	if dashboardId != "" {
+	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
 		//
 	}
-	docRef := client.Collection("dashboard_registrations").Doc(dashboardId)
+
+	docRef := client.Collection(FirestoreCollection).Doc(dashboardId)
 
 	//first check if the document exists
 	doc, err := docRef.Get(ctx)
@@ -275,18 +284,22 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 
 	log.Println("Received " + r.Method + " request on ID:" + dashboardId)
 
-	/*if dashboardId "" == {
+	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 	}
 
 	var update structs.DashboardRegistration
-	if err := json
+	if err := json.NewDecoder(r.Body).Decode(&update); err != nil {
+		log.Println("Invalid JSON body", err)
+		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
+		return
+	}
 
 	// Test for embedded message ID
-	dashboardId := r.PathValue("id")
+	//dashboardId := r.PathValue("id")
 
-	if dashboardId != "" {
-		// Extract individual message*/
+	//if dashboardId != "" {
+	// Extract individual message
 
 }
 

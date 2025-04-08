@@ -60,7 +60,8 @@ Show your appreciation to those who have contributed to the project.
 
 ## Error handling
 `200 - OK`
-`404 - Page Not Found`
+`204 - No Content` After deleting the dashboard
+`404 - Not Found`
 `405 - Method Not Allowed`
 `500 - Internal Server Error`
 
