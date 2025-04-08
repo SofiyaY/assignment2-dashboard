@@ -319,6 +319,10 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+	// Trigger webhook for REPLACE/CHANGE
+	notificationHandler := NewNotificationHandler(client)
+	notifISO := strings.ToUpper(dashboard.IsoCode)
+	go notificationHandler.TriggerWebhooks("CHANGE", notifISO)
 
 	//Test for embedded message ID
 	//dashboardId := r.PathValue("id")
