@@ -65,7 +65,17 @@ Show your appreciation to those who have contributed to the project.
 `405 - Method Not Allowed`
 `500 - Internal Server Error`
 
+## Specifications
+This project provides a REST API for:
 
+Registering, retrieving, updating, and deleting dashboards
 
+Fetching dashboard data using external APIs
+
+Managing webhooks that trigger on specific events
+
+## Webhook Triggering
+Webhooks are only triggered if the dashboard has a valid country/isoCode that matches the webhook's filter.
+Whether the isoCode/country is uppercase ("NO") or lowercase ("no"), it will still match webhook filters correctly.
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
