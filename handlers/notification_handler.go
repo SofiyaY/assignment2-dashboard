@@ -250,7 +250,7 @@ func (h *NotificationHandler) GetAllWebhooks(w http.ResponseWriter, r *http.Requ
 // It sends a POST request with event details to each matching webhook URL.
 func (h *NotificationHandler) TriggerWebhooks(event, country string) {
 	// Retrieve all webhook documents from Firestore
-	docs, err := h.Firestore.Collection("webhooks").Documents(context.Background()).GetAll()
+	docs, err := h.Firestore.Collection(FirestoreNotifications).Documents(context.Background()).GetAll()
 	if err != nil {
 		// If retrieval fails, just log and return (don't break the service)
 		return
