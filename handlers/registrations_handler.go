@@ -161,6 +161,10 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		http.Error(w, "Error encoding dashboard", http.StatusInternalServerError)
 		return
 	}
+	// Trigger webhook for event INVOKE
+	notificationHandler := NewNotificationHandler(client)
+	notifISO := strings.ToUpper(dashboard.IsoCode)
+	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 
 }
 
@@ -219,6 +223,10 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 		log.Println("Error encoding dashboards: %v", err)
 		http.Error(w, "Error encoding dashboards", http.StatusInternalServerError)
 	}
+	// Trigger webhook for event INVOKE
+	notificationHandler := NewNotificationHandler(client)
+	notifISO := strings.ToUpper(dashboard.IsoCode)
+	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 }
 
 /*
