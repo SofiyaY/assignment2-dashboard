@@ -13,9 +13,11 @@ type DashboardHandler struct {
 
 // Struct for dashboard registration
 type DashboardRegistration struct {
-	Country  string   `json:"country" firestore:"country"`
-	IsoCode  string   `json:"isoCode" firestore:"isoCode"`
-	Features Features `json:"features" firestore:"features"`
+	ID         string   `josn:"id" firestore:"id"`
+	Country    string   `json:"country" firestore:"country"`
+	IsoCode    string   `json:"isoCode" firestore:"isoCode"`
+	Features   Features `json:"features" firestore:"features"`
+	LastChange string   `json:"lastChange" firestore:"lastChange"`
 }
 
 // Dashboard features

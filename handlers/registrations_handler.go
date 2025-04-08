@@ -30,7 +30,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		}
 		switch r.Method {
 		case http.MethodGet:
-			//viewDashboard(w, r, client, ctx, id)
+			viewDashboard(w, r, client, ctx, id)
 		case http.MethodPut:
 			replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
@@ -95,150 +95,71 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			return
 		}
 
-		log.Println("Dashbaors added successfully!")
+		log.Println("Dashboard added successfully!")
 		log.Println(item)
 		http.Error(w, id.ID, http.StatusOK)
+
+		//  Trigger webhook with event "REGISTER"
+		notificationHandler := NewNotificationHandler(client)
+		notifISO := strings.ToUpper(dashboard.IsoCode) // better name here maybe?
+		go notificationHandler.TriggerWebhooks("REGISTER", notifISO)
+
+		// Return ID to client
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id": id.ID, "lastChange": time.Now().Format("2006-01-02 15:04")})
 	}
 }
 
 /*
 Lists all the documents in the collection (see constant above) to the user.
 
-func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
+/*
+Lists all the documents in the collection (see constant above) to the user.
+*/
+func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
+	ctx context.Context, dashboardId string) {
 
-	log.Println("Received " + r.Method + " request.")
+	log.Println("Received "+r.Method+" request. Dashboard:", dashboardId)
 
-	// Test for embedded message ID
-	//dashboardId := r.PathValue("id")
-
-	path := r.URL.Path
-	parts := strings.Split(path, "/")
-	if len(parts) < 5 {
+	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
 	}
 
-	dashboardId := parts[4]
-
-	//fetch document from firestore
-	//kan være jeg skal vruke "dashboard_registrations"
-	doc, err := client.Collection("dashboards").Doc(dashboardId).Get(ctx)
+	doc, err := client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
 	if err != nil {
-		log.Println("Dashboard not found:", err)
-		http.Error(w, "Dashboard not found.", http.StatusNotFound)
-		return
-	}
-
-	var dashboard structs.DashboardRegistration
-	if err := doc.DataTo(&dashboard); err != nil {
-		log.Println("Failed to decode Firestore document:", err)
-		http.Error(w, "Error devoding dashboard data", http.StatusInternalServerError)
-		return
-	}
-
-	dashboard.ID = doc.Ref.ID
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	if err := json.NewEncoder(w).Encode(dashboard); err != nil {
-		log.Println("Dailed to encode JSON response:", err)
-		http.Error(w, "Failed to encode JSON response", http.StatusInternalServerError)
-	}
-
-	//maybe this isn't needed because it's already in main.go
-	ctx := r.Context()
-
-	//conect to firestore
-	app, err := firebase.NewApp(ctx, nil, option.WithCredentialsFile("./assignment-2-11fae-firebase-adminsdk-fbsvc-a10f5f10dd"))
-	if err != nil {
-		log.Println("Failed to initialize Firebase client", err)
-		http.Error(w, "Failed to initialize Firebase client.", http.StatusInternalServerError)
-		return
-	}
-
-	client, err := app.Firestore(ctx)
-	if err != nil {
-		log.Println("Failed to create firestore client", err)
-		http.Error(w, "Failed to create Firestore client.", http.StatusInternalServerError)
-		return
-	}
-	defer client.Close()
-
-	//get the document by ID
-	doc, err = client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
-	if err != nil {
-		log.Println("Dashboard not found:", err)
-		http.Error(w, "Dashboard not found.", http.StatusNotFound)
+		log.Println("Dashboard not found", err)
+		http.Error(w, "Dashboard not found", http.StatusNotFound)
 		return
 	}
 
 	var dashboard structs.DashboardRegistration
 	if err := doc.DataTo(&dashboard); err != nil {
 		log.Println("Error decoding Firestore document:", err)
-		http.Error(w, "Errro decoding dashboard data", http.StatusInternalServerError)
+		http.Error(w, "Error decoding dashboard data", http.StatusInternalServerError)
 		return
 	}
 
-	dashboard.ID = doc.Ref.ID //This is to include ID from Firestore
+	if doc.Ref.ID == "" {
+		log.Println("Dashboard has no reference ID in Firestore Document")
+		http.Error(w, "Dashboard has no reference ID in Firestore Document", http.StatusBadRequest)
+		return
+	}
+	dashboard.ID = doc.Ref.ID
+
+	if dashboard.LastChange == "" {
+		dashboard.LastChange = "unknown"
+	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(dashboard)
-
-}*/
-
-// Extract individual message
-
-// Retrieve specific message based on id (Firestore-generated hash)
-/*res := client.Collection(collection).Doc(dashboardId)
-
-	// Retrieve reference to document
-	doc, err2 := res.Get(ctx)
-	if err2 != nil {
-		log.Println("Error extracting body of returned document of message " + dashboardId)
-		http.Error(w, "Error extracting body of returned document of message "+dashboardId, http.StatusInternalServerError)
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(dashboard); err != nil {
+		log.Println("Error encoding dashboard: %v", err)
+		http.Error(w, "Error encoding dashboard", http.StatusInternalServerError)
 		return
 	}
 
-	// A message map with string keys. Each key is one field
-	rawContent := doc.Data()
-	s, err := json.Marshal(rawContent)
-	if err != nil {
-		log.Println("Error marshalling payload.")
-		http.Error(w, "Error marshalling payload.", http.StatusInternalServerError)
-		return
-	}
-	_, err3 := fmt.Fprintln(w, string(s)) // here we retrieve the field containing the originally stored payload
-	if err3 != nil {
-		log.Println("Error while writing response body of message " + dashboardId)
-		http.Error(w, "Error while writing response body of message "+dashboardId, http.StatusInternalServerError)
-		return
-	}
-} else {
-	// Collective retrieval of messages
-	iter := client.Collection(collection).Documents(ctx) // Loop through all entries in collection "messages"
-	// Consider refining with ordering (e.g., '.OrderBy("created", firestore.Asc)') and introducing limits (e.g., '.Limit(3)').
-
-	for {
-		doc, err := iter.Next()
-		if errors.Is(err, iterator.Done) {
-			break
-		}
-		if err != nil {
-			log.Printf("Failed to iterate: %v", err)
-			return
-		}
-		// Note: You can access the document ID using "doc.Ref.ID"
-
-		// Returns a map with string keys.
-		rawContent := doc.Data()
-		s, err := json.Marshal(rawContent)
-		_, err = fmt.Fprintln(w, string(s))
-		if err != nil {
-			log.Println("Error while writing response body (Error: " + err.Error() + ")")
-			http.Error(w, "Error while writing response body (Error: "+err.Error()+")", http.StatusInternalServerError)
-			return
-		}
-	}*/
+}
 
 /*
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
@@ -285,7 +206,7 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 			Country:    dashboard.Country,
 			IsoCode:    dashboard.IsoCode,
 			Features:   dashboard.Features,
-			LastChange: time.Now().Format("20060102 15:04"), // needs work to perform correctly!!! and also maby use this format? ("2006-01-02 15:04"), easier to read
+			LastChange: dashboard.LastChange, // needs work to perform correctly!!! and also maybe use this format? ("2006-01-02 15:04"), easier to read
 		})
 	}
 
@@ -304,9 +225,6 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 	client *firestore.Client, ctx context.Context, dashboardId string) {
 
 	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
-
-	// Test for embedded message ID
-	//dashboardId := r.PathValue("id")
 
 	if dashboardId != "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
