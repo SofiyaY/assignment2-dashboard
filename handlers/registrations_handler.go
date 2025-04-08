@@ -261,6 +261,7 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 	}
 	w.WriteHeader(http.StatusNoContent)
 	// Trigger webhook for DELETE
+	notificationHandler := NewNotificationHandler(client)
 	notifISO := strings.ToUpper(dashboard.IsoCode)
 	go notificationHandler.TriggerWebhooks("DELETE", notifISO)
 
