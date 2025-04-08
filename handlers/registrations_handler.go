@@ -89,6 +89,8 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			return
 		}
 		id, item, err := client.Collection(FirestoreCollection).Add(ctx, dashboard)
+		dashboard.ID = id.ID
+		dashboard.LastChange = time.Now().Format("2006-01-02 15:04")
 		if err != nil {
 			log.Printf("Error adding dashboard: %v", err)
 			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
@@ -106,7 +108,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 
 		// Return ID to client
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"id": id.ID, "lastChange": time.Now().Format("2006-01-02 15:04")})
+		json.NewEncoder(w).Encode(map[string]string{"id": id.ID, "lastChange": dashboard.LastChange})
 	}
 }
 
