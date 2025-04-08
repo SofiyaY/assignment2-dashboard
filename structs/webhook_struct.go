@@ -1,12 +1,30 @@
 package structs
 
-import "time"
+import (
+	_ "cloud.google.com/go/firestore"
+	_ "cloud.google.com/go/firestore/apiv1"
+	_ "firebase.google.com/go"
+	"time"
+)
 
 // Webhook struct represents the notification registration
+type WebhookRegistration struct {
+	URL     string `json:"url" firestore:"URL"`
+	Country string `json:"country,omitempty" firestore:"Country"` //if Country is an empty string or nil, it will not appear on the JSON output
+	Event   string `json:"event" firestore:"Event"`
+}
+
 type Webhook struct {
-	ID        string    `json:"id,omitempty"` //Firestore generated unique ID
-	URL       string    `json:"url"`
-	Country   string    `json:"country,omitempty"` //if Country is an empty string or nil, it will not appear on the JSON output
-	Event     string    `json:"event"`
-	CreatedAt time.Time `json:"createdAt"` // Timestamp for unique ID
+	ID      string `json:"id,omitempty" firestore:"ID"` //Firestore generated unique ID
+	URL     string `json:"url" firestore:"URL"`
+	Country string `json:"country,omitempty" firestore:"Country"` //if Country is an empty string or nil, it will not appear on the JSON output
+	Event   string `json:"event" firestore:"Event"`
+}
+
+type WebhookTrigger struct {
+	ID        string    `json:"id,omitempty" firestore:"ID"` //Firestore generated unique ID
+	URL       string    `json:"url" firestore:"URL"`
+	Country   string    `json:"country,omitempty" firestore:"Country"` //if Country is an empty string or nil, it will not appear on the JSON output
+	Event     string    `json:"event" firestore:"Event"`
+	CreatedAt time.Time `json:"createdAt" firestore:"CreatedAt"` // Timestamp for unique ID
 }

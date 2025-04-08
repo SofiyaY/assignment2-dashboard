@@ -150,7 +150,7 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 	return func(w http.ResponseWriter, r *http.Request) {
 		log.Println("Received " + r.Method + " request.")
 
-		//Get the parts from the URL path
+		//Get the parts from the URL path, a different approach than in registration handler
 		path := r.URL.Path
 		pathParts := strings.Split(path, "/")
 		if len(pathParts) < 5 {

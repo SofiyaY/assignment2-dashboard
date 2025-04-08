@@ -35,7 +35,7 @@ func (h *StatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	webhooks := 0
 	notifStatus := 500
 
-	docs, err := h.Firestore.Collection("webhooks").Documents(ctx).GetAll()
+	docs, err := h.Firestore.Collection(FirestoreNotifications).Documents(ctx).GetAll()
 	if err != nil {
 		notifStatus = 500
 	} else {

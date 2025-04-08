@@ -81,7 +81,8 @@ func main() {
 	router.HandleFunc("/dashboard/v1/registrations/", handlers.HandleDashboard(client, ctx))
 	router.HandleFunc("/dashboard/v1/registrations/{id}", handlers.HandleDashboardID(client, ctx))
 	router.HandleFunc("/dashboard/v1/dashboards/{id}", handlers.RetrieveDashboad(client, ctx))
-	//router.HandleFunc("/dashboard/v1/notifications/", handlers.NewNotificationHandler)
+	router.HandleFunc("/dashboard/v1/notifications/", handlers.HandleNotifications(client, ctx))
+	router.HandleFunc("/dashboard/v1/notifications/{id}", handlers.HandleNotificationID(client, ctx))
 	router.Handle("/dashboard/v1/status/", handlers.NewStatushandler(client))
 
 	log.Fatal(http.ListenAndServe(":"+PORT, router))

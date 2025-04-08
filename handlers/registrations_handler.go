@@ -30,7 +30,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		}
 		switch r.Method {
 		case http.MethodGet:
-			//viewDashboard(w, r, client, ctx, id)
+			//viewDashboard(w, r, client, ctx, )
 		case http.MethodPut:
 			replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
@@ -95,18 +95,29 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			return
 		}
 
-		log.Println("Dashbaors added successfully!")
+		log.Println("Dashboard added successfully!")
 		log.Println(item)
 		http.Error(w, id.ID, http.StatusOK)
+
+		//  Trigger webhook with event "REGISTER"
+		notificationHandler := NewNotificationHandler(client)
+		notifISO := strings.ToUpper(dashboard.IsoCode)
+		go notificationHandler.TriggerWebhooks("REGISTER", notifISO)
+
+		// Return ID to client
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id": id.ID})
 	}
 }
 
 /*
 Lists all the documents in the collection (see constant above) to the user.
 
-func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
-	log.Println("Received " + r.Method + " request.")
+*/
+//PASTE VEIWDASHBOARD HER
+
+/*
 
 	// Test for embedded message ID
 	//dashboardId := r.PathValue("id")
