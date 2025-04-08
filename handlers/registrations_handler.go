@@ -215,6 +215,11 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 			Features:   dashboard.Features,
 			LastChange: dashboard.LastChange, // needs work to perform correctly!!! and also maybe use this format? ("2006-01-02 15:04"), easier to read
 		})
+
+		// Trigger webhook for event INVOKE
+		notificationHandler := NewNotificationHandler(client)
+		notifISO := strings.ToUpper(dashboard.IsoCode)
+		go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -223,10 +228,6 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 		log.Println("Error encoding dashboards: %v", err)
 		http.Error(w, "Error encoding dashboards", http.StatusInternalServerError)
 	}
-	// Trigger webhook for event INVOKE
-	notificationHandler := NewNotificationHandler(client)
-	notifISO := strings.ToUpper(dashboard.IsoCode)
-	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 }
 
 /*
@@ -321,7 +322,7 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 	w.WriteHeader(http.StatusNoContent)
 	// Trigger webhook for REPLACE/CHANGE
 	notificationHandler := NewNotificationHandler(client)
-	notifISO := strings.ToUpper(dashboard.IsoCode)
+	notifISO := strings.ToUpper(update.IsoCode)
 	go notificationHandler.TriggerWebhooks("CHANGE", notifISO)
 
 	//Test for embedded message ID
