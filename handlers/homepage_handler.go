@@ -29,16 +29,16 @@ func HomepageHandler(w http.ResponseWriter, r *http.Request) {
 		<h1>Welcome to the Dashboard Notification Service!</h1>
 		<p>Use the following endpoints to interact with the API:</p>
 		<ul>
-			<li><code>GET /dashboard/v1/registrations/</code> → List all dashboards</li>
-			<li><code>POST /dashboard/v1/registrations/</code> → Register a new dashboard (JSON body)</li>
-			<li><code>GET /dashboard/v1/registrations/{id}</code> → Get a specific dashboard</li>
-			<li><code>PUT /dashboard/v1/registrations/{id}</code> → Replace a dashboard (JSON body)</li>
-			<li><code>DELETE /dashboard/v1/registrations/{id}</code> → Delete a dashboard</li>
+			<li><code>GET /dashboard/v1/registrations/</code> -> List all dashboards</li>
+			<li><code>POST /dashboard/v1/registrations/</code> -> Register a new dashboard (JSON body)</li>
+			<li><code>GET /dashboard/v1/registrations/{id}</code> -> Get a specific dashboard</li>
+			<li><code>PUT /dashboard/v1/registrations/{id}</code> -> Replace a dashboard (JSON body)</li>
+			<li><code>DELETE /dashboard/v1/registrations/{id}</code> -> Delete a dashboard</li>
 			<br>
-			<li><code>POST /dashboard/v1/notifications/</code> → Register a webhook (JSON body)</li>
-			<li><code>GET /dashboard/v1/notifications/</code> → List all webhooks</li>
-			<li><code>GET /dashboard/v1/notifications/{id}</code> → Get webhook by ID</li>
-			<li><code>DELETE /dashboard/v1/notifications/{id}</code> → Delete webhook by ID</li>
+			<li><code>POST /dashboard/v1/notifications/</code> -> Register a webhook (JSON body)</li>
+			<li><code>GET /dashboard/v1/notifications/</code> -> List all webhooks</li>
+			<li><code>GET /dashboard/v1/notifications/{id}</code> -> Get webhook by ID</li>
+			<li><code>DELETE /dashboard/v1/notifications/{id}</code> -> Delete webhook by ID</li>
 		</ul>
 		<p>You can use <strong>Postman</strong> to test these endpoints.</p>
 	</body>

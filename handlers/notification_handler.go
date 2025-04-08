@@ -25,7 +25,7 @@ func HandleNotificationID(client *firestore.Client, ctx context.Context) http.Ha
 		case http.MethodGet:
 			notificationHandler.GetWebhookByID(w, r, id)
 		case http.MethodPut:
-			replaceDashboard(w, r, client, ctx)
+			//replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
 			notificationHandler.DeleteWebhookByID(w, r, id)
 		default:
@@ -79,7 +79,11 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
-	id, item, err := client.Collection(FirestoreNotifications).Add(ctx, webhook)
+
+	id := client.Collection(FirestoreNotifications).NewDoc()
+	webhook.ID = id.ID
+	_, err = id.Set(ctx, webhook)
+
 	if err != nil {
 		log.Printf("Error adding dashboard: %v", err)
 		http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
@@ -94,44 +98,8 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 	}
 
 	log.Println("Webhook added successfully!")
-	log.Println(item)
-	http.Error(w, id.ID, http.StatusOK)
-
-	/* Declares a variable to store the incoming JSON request data,
-	which will be mapped to the Webhook struct
-	var webhook structs.Webhook
-
-	/* Decode the JSON request body into the Webhook struct
-	so we can accept JSON input and validate that the request contains the required fields.
-	err := json.NewDecoder(r.Body).Decode(&webhook)
-	if err != nil {
-		http.Error(w, "Invalid request format", http.StatusBadRequest)
-		return
-	}*/
-
-	// Generating a new Firestore document with a unique ID
-	/*docRef := h.Firestore.Collection("webhooks").NewDoc()
-	webhook.ID = docRef.ID
-	webhook.CreatedAt = time.Now() // Added timestamp
-
-	// Storing the full webhook object in Firestore
-	if _, err := docRef.Set(context.Background(), webhook); err != nil {
-		http.Error(w, "Failed to store webhook", http.StatusInternalServerError)
-		return
-	}
-
-	// Returning the assigned ID in the response as JSON
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
+	//http.Error(w, id.ID, http.StatusOK)
 	json.NewEncoder(w).Encode(map[string]string{"id": webhook.ID})
-
-	content, err := io.ReadAll(r.Body)
-	if err != nil {
-		log.Println("Error reading body from POST request: %v", err)
-		http.Error(w, "Error reading body from POST request", http.StatusBadRequest)
-		return
-	}
-	}*/
 
 }
 

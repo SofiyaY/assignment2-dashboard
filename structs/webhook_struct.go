@@ -9,6 +9,7 @@ import (
 
 // Webhook struct represents the notification registration
 type WebhookRegistration struct {
+	ID      string `json:"id" firestore:"id"`
 	URL     string `json:"url" firestore:"URL"`
 	Country string `json:"country,omitempty" firestore:"Country"` //if Country is an empty string or nil, it will not appear on the JSON output
 	Event   string `json:"event" firestore:"Event"`

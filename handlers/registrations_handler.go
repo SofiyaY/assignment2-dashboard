@@ -32,7 +32,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		case http.MethodGet:
 			viewDashboard(w, r, client, ctx, id)
 		case http.MethodPut:
-			replaceDashboard(w, r, client, ctx)
+			//replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
 			deleteDashboard(w, r, client, ctx, id)
 		default:
@@ -88,9 +88,10 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
-		id, item, err := client.Collection(FirestoreCollection).Add(ctx, dashboard)
+		id := client.Collection(FirestoreCollection).NewDoc()
 		dashboard.ID = id.ID
 		dashboard.LastChange = time.Now().Format("2006-01-02 15:04")
+		_, err = id.Set(ctx, dashboard)
 		if err != nil {
 			log.Printf("Error adding dashboard: %v", err)
 			http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
@@ -98,8 +99,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 		}
 
 		log.Println("Dashboard added successfully!")
-		log.Println(item)
-		http.Error(w, id.ID, http.StatusOK)
+		//http.Error(w, id.ID, http.StatusOK)
 
 		//  Trigger webhook with event "REGISTER"
 		notificationHandler := NewNotificationHandler(client)
@@ -228,6 +228,9 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 
 	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
 
+	// Test for embedded message ID
+	//dashboardId := r.PathValue("id")
+
 	if dashboardId != "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
@@ -264,17 +267,24 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 /*
 Lists all the documents in the collection (see constant above) to the user. EDIT FUNCTION
 */
-func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
+func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
+	ctx context.Context, dashboardId string) {
 
-	log.Println("Received " + r.Method + " request.")
+	log.Println("Received " + r.Method + " request on ID:" + dashboardId)
+
+	/*if dashboardId "" == {
+		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
+	}
+
+	var update structs.DashboardRegistration
+	if err :=
 
 	// Test for embedded message ID
 	dashboardId := r.PathValue("id")
 
 	if dashboardId != "" {
-		// Extract individual message
+		// Extract individual message*/
 
-	}
-
-	// !!! NB/Viktig: LastChange: time.Now().Format("20060102 15:04")!!!
 }
+
+// !!! NB/Viktig: LastChange: time.Now().Format("20060102 15:04")!!!
