@@ -111,7 +111,6 @@ func (h *NotificationHandler) GetWebhookByID(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-
 	// Attempting to retrieve the document from Firestore by ID
 	doc, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())
 	if err != nil {
@@ -139,7 +138,6 @@ func (h *NotificationHandler) DeleteWebhookByID(w http.ResponseWriter, r *http.R
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
 
 	// Check if the webhook with given ID exists in Firestore
 	_, err := h.Firestore.Collection("webhooks").Doc(id).Get(r.Context())

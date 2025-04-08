@@ -68,7 +68,6 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a dashboard.
 */
 func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
-
 	log.Println("Received " + r.Method + " request.")
 	// very generic way of reading body; should be customized to specific use case
 	content, err := io.ReadAll(r.Body)
@@ -129,7 +128,7 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		return
 	}
 
-	doc, err := client.Collection("dashboard_registrations").Doc(dashboardId).Get(ctx)
+	doc, err := client.Collection(FirestoreCollection).Doc(dashboardId).Get(ctx)
 	if err != nil {
 		log.Println("Dashboard not found", err)
 		http.Error(w, "Dashboard not found", http.StatusNotFound)
@@ -164,6 +163,7 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 	// Trigger webhook for event INVOKE
 	notificationHandler := NewNotificationHandler(client)
 	notifISO := strings.ToUpper(dashboard.IsoCode)
+	log.Println(notifISO)
 	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 
 }
