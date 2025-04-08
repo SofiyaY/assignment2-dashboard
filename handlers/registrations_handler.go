@@ -33,7 +33,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		case http.MethodGet:
 			viewDashboard(w, r, client, ctx, id)
 		case http.MethodPut:
-			//replaceDashboard(w, r, client, ctx)
+			replaceDashboard(w, r, client, ctx, id)
 		case http.MethodDelete:
 			deleteDashboard(w, r, client, ctx, id)
 		default:
@@ -296,6 +296,7 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 	}
 
+	//decode new dashboard config from request body
 	var update structs.DashboardRegistration
 	if err := json.NewDecoder(r.Body).Decode(&update); err != nil {
 		log.Println("Invalid JSON body", err)
@@ -303,7 +304,23 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 		return
 	}
 
-	// Test for embedded message ID
+	//override
+	update.ID = dashboardId
+
+	//update lastchange
+	update.LastChange = time.Now().Format("20060102 15:04")
+
+	//save/replace the document in firestore
+	_, err := client.Collection(FirestoreCollection).Doc(dashboardId).Set(ctx, update)
+	if err != nil {
+		log.Println("Failed to update dashboard:", err)
+		http.Error(w, "Failed to update dashboard", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+
+	//Test for embedded message ID
 	//dashboardId := r.PathValue("id")
 
 	//if dashboardId != "" {
