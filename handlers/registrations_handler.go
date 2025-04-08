@@ -259,9 +259,11 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 		http.Error(w, "Failed to delete dashboard", http.StatusInternalServerError)
 		return
 	}
-	//trogger for deletiom, webhook
-	//go TriggerWebhook(dashboard.Webhooks, dashboardId, "DELETE")
 	w.WriteHeader(http.StatusNoContent)
+	// Trigger webhook for DELETE
+	notifISO := strings.ToUpper(dashboard.IsoCode)
+	go notificationHandler.TriggerWebhooks("DELETE", notifISO)
+
 }
 
 /*
