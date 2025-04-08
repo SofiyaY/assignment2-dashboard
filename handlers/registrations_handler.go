@@ -280,7 +280,7 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 	}
 
 	var update structs.DashboardRegistration
-	if err :=
+	if err := json
 
 	// Test for embedded message ID
 	dashboardId := r.PathValue("id")
