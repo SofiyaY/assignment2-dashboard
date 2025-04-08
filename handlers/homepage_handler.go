@@ -5,6 +5,8 @@ import (
 	"net/http"
 )
 
+// HomepageHandler serves the homepage of the Dashboard Notification Service.
+// It provides a simple HTML page with information about the available endpoints.
 func HomepageHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed, use GET", http.StatusMethodNotAllowed)
