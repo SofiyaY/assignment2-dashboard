@@ -226,9 +226,6 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 
 	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
 
-	// Test for embedded message ID
-	//dashboardId := r.PathValue("id")
-
 	if dashboardId != "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
