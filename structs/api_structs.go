@@ -1,5 +1,7 @@
 package structs
 
+//Written by Katerina R
+
 type CountryAPI []CountryData
 type CountryData struct {
 	Name       CountryName `json:"name"`

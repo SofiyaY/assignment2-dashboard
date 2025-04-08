@@ -1,5 +1,7 @@
 package handlers
 
+//Written by: Katharina
+
 import (
 	"Assigment2/status"
 	"Assigment2/structs"
@@ -22,10 +24,6 @@ func (h *StatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//<<<<<<< HEAD
-	// maybe this isn't needed since it is already in main.go
-	//=======
-	//>>>>>>> origin/main
 	ctx := r.Context()
 
 	countriesAPI := status.PingURL("http://129.241.150.113:8080/v3.1/all")

@@ -1,5 +1,7 @@
 package structs
 
+//Written by Katharina
+
 type StatusResponse struct {
 	CountriesAPI   int    `json:"countries_api"`
 	MeteoAPI       int    `json:"meteo_api"`
