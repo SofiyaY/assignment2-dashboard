@@ -56,20 +56,25 @@ go run main.go
 ---
 
 ## Error handling
+
 `200 - OK`
+
 `204 - No Content` After deleting the dashboard
+
 `404 - Not Found`
+
 `405 - Method Not Allowed`
+
 `500 - Internal Server Error`
 ---
 
 ## Contributions
 
-| Member    | Responsibilities                                                                                         |
-|-----------|----------------------------------------------------------------------------------------------------------|
-| Sofiya    | notifications_handler and corresponding structs, and connecting trigger webhooks to registration_handler |
-| Katerina  | dashboards_handler and corresponding structs, integration with external APIs and registration_handler    |
-| Katharina | status_handler and corresponding structs and registration_handler as well as testing.                    |
+| Member    | Responsibilities                                                                                                            |
+|-----------|-----------------------------------------------------------------------------------------------------------------------------|
+| Sofiya    | notifications_handler and corresponding structs, and connecting trigger webhooks to registration_handler as well as testing |
+| Katerina  | docker, dashboards_handler and corresponding structs, as well as integration with external APIs, registration_handler       |
+| Katharina | status_handler and corresponding structs and registration_handler as well as testing.                                       |
 
 ---
 
@@ -80,6 +85,19 @@ This project is dockerized and deployed on **OpenStack (SkyHigh)**. The containe
 - Go runtime
 - Firebase SDK
 - Exposed on port 8080
+
+---
+
+## Docker
+### Running locally with docker
+The first step was setting up OpenStack (and the network, subnet and router), adding new rules to security groups (allowing ingress from 8080 and 22) and finally creating an instance. After connecting to the instance and installing Docker, it was time to create the Dockerfile that will be used to set up the image. Next we build the image and run it:
+```
+docker build -t assignment-2 .
+docker run -d -p 8080:8080 --restart always assignment-2
+```
+#### Testing on your machine
+Use the following URL to run the service:
+- http://10.212.174.10:8080
 
 ---
 
