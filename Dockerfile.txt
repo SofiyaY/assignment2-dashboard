@@ -1,0 +1,22 @@
+# Use the official Go image
+FROM golang:1.24
+
+#Mantainer
+LABEL maintainer="katerinr@stud.ntnu.no"
+
+# Set working directory inside the container
+WORKDIR /usr/src/app
+
+# Copy and download Go modules first for better caching
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy the rest of the application
+COPY . .
+
+# Build the Go app
+RUN go build -v -o /usr/local/bin/app .
+
+# Command to run your Go app
+CMD ["app"]
+

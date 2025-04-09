@@ -17,9 +17,6 @@ import (
 	_ "time"
 )
 
-//TIP <p>To run your code, right-click the code and select <b>Run</b>.</p> <p>Alternatively, click
-// the <icon src="AllIcons.Actions.Execute"/> icon in the gutter and select the <b>Run</b> menu item from here.</p>
-
 /*
 This server shows an example of how to interact with Firebase directly, including
 storing and retrieval of content.
