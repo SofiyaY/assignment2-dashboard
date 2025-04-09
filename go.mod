@@ -6,7 +6,10 @@ require (
 	cloud.google.com/go/firestore v1.18.0
 	firebase.google.com/go v3.13.0+incompatible
 	github.com/stretchr/testify v1.10.0
+<<<<<<< HEAD
 	golang.org/x/net v0.37.0
+=======
+>>>>>>> 86e153df52846a39b821059dfa404dbbc0134669
 	google.golang.org/api v0.228.0
 )
 
