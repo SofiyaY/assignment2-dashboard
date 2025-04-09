@@ -33,7 +33,7 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 		}
 		switch r.Method {
 		case http.MethodGet:
-			viewDashboard(w, r, client, ctx, id)
+			ViewDashboard(w, r, client, ctx, id)
 		case http.MethodPut:
 			replaceDashboard(w, r, client, ctx, id)
 		case http.MethodDelete:
@@ -117,7 +117,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 /*
 Lists all the documents in the collection (see constant above) to the user.
 */
-func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
+func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
 	ctx context.Context, dashboardId string) {
 
 	log.Println("Received "+r.Method+" request. Dashboard:", dashboardId)
