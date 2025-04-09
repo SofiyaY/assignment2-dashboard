@@ -1,5 +1,7 @@
 package handlers
 
+// Written by: Katerina R.
+
 import (
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"

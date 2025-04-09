@@ -1,5 +1,7 @@
 package structs
 
+//Written by Katerina R.
+
 import (
 	_ "cloud.google.com/go/firestore"
 	firestore "cloud.google.com/go/firestore/apiv1"

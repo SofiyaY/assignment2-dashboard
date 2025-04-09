@@ -1,5 +1,7 @@
 package status
 
+//Written by Katharina
+
 import "time"
 
 var startTime = time.Now()

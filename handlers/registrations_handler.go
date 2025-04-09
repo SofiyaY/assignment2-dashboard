@@ -1,5 +1,8 @@
 package handlers
 
+//Written by: Katerina R. and Katharina
+//TriggerWebhook method added by Sofiya
+
 import (
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"

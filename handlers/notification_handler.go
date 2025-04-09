@@ -1,5 +1,5 @@
 package handlers
-
+// Written by: Sofiya
 import (
 	"Assigment2/structs"
 	"cloud.google.com/go/firestore"
@@ -14,21 +14,25 @@ import (
 
 // HandleDashboardID handles specific dashboard actions (GET, PUT, DELETE)
 func HandleNotificationID(client *firestore.Client, ctx context.Context) http.HandlerFunc {
+	// Create a new NotificationHandler instance
 	notificationHandler := NewNotificationHandler(client)
+	// Return a handler function that processes requests for specific dashboard IDs
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Extract the ID from the URL path and trim the prefix to get the actual ID
 		id := strings.TrimPrefix(r.URL.Path, "/dashboard/v1/notifications/")
 		if id == "" || strings.Contains(id, "/") {
 			http.Error(w, "Invalid request", http.StatusBadRequest)
 			return
 		}
+		// Switch based on the HTTP method to determine the action
 		switch r.Method {
 		case http.MethodGet:
 			notificationHandler.GetWebhookByID(w, r, id)
 		case http.MethodPut:
-			//replaceDashboard(w, r, client, ctx)
 		case http.MethodDelete:
 			notificationHandler.DeleteWebhookByID(w, r, id)
 		default:
+			// If the method is not supported, log the error and return a 405 Method Not Allowed
 			log.Println("Unsupported request method " + r.Method)
 			http.Error(w, "Unsupported request method "+r.Method, http.StatusMethodNotAllowed)
 			return
@@ -38,14 +42,18 @@ func HandleNotificationID(client *firestore.Client, ctx context.Context) http.Ha
 
 // HandleDashboard handles dashboard actions for creating (POST) and viewing (GET) dashboards
 func HandleNotifications(client *firestore.Client, ctx context.Context) http.HandlerFunc {
+	// Create a new NotificationHandler instance
 	notificationHandler := NewNotificationHandler(client)
+	// Return a handler function that processes requests for dashboard actions
 	return func(w http.ResponseWriter, r *http.Request) {
+		// Switch based on the HTTP method to determine the action
 		switch r.Method {
 		case http.MethodPost:
 			notificationHandler.RegisterWebhook(w, r, client, ctx)
 		case http.MethodGet:
 			notificationHandler.GetAllWebhooks(w, r)
 		default:
+			// If the method is not supported, log the error and return a 405 Method Not Allowed
 			log.Println("Unsupported request method " + r.Method)
 			http.Error(w, "Unsupported request method "+r.Method, http.StatusMethodNotAllowed)
 			return
@@ -71,19 +79,21 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	// Reading the body of the request and unmarshalling it into a WebhookRegistration struct
 	content, err := io.ReadAll(r.Body)
 	webhook := structs.WebhookRegistration{}
 	err = json.Unmarshal(content, &webhook)
+	// If there is an error in unmarshalling, log the error and return a 400 Bad Request
 	if err != nil {
 		log.Printf("Error unmarshalling body from POST request: %v", err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
 	}
-
+     	// If the request body is empty, return a 400 Bad Request
 	id := client.Collection(FirestoreNotifications).NewDoc()
 	webhook.ID = id.ID
 	_, err = id.Set(ctx, webhook)
-
+   	// If there is an error in adding the document to Firestore, log the error and return a 500 Internal Server Error
 	if err != nil {
 		log.Printf("Error adding dashboard: %v", err)
 		http.Error(w, "Error adding dashboard", http.StatusInternalServerError)
