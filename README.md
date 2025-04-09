@@ -131,6 +131,5 @@ The tests are located in the `testing_Handler` folder and cover the following co
 - `notification_Handler`
 - `registrations_Handler`
 - `status_Handler`
-- `dashboards_Handler`
 
 These tests help ensure the reliability of the system by catching errors early and supporting robust, stable operation.
