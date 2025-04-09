@@ -1,7 +1,7 @@
 package handlers
 
-//Written by: Katerina R. and Katharina
-//TriggerWebhook method added by Sofiya
+// Written by: Katerina R. and Katharina
+// TriggerWebhook method added/implementing by Sofiya
 
 import (
 	"Assigment2/structs"
@@ -66,23 +66,27 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 }
 
 /*
-Reads a string from the body in plain-text and sends it to Firestore to be registered as a dashboard.
+addDashboard Reads a string from the body in plain-text and sends it to Firestore to be registered as a dashboard. Triggers are implemented accordingly.
 Katerina R.
 */
 func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
-	log.Println("Received " + r.Method + " request.")
-	// very generic way of reading body; should be customized to specific use case
+	log.Printf("Received %s request.", r.Method)
+
+	// Reading the body
 	content, err := io.ReadAll(r.Body)
 	if err != nil {
-		log.Println("Error reading body from POST request: %v", err)
+		log.Printf("Error reading body from POST request: %v", err)
 		http.Error(w, "Error reading body from POST request", http.StatusBadRequest)
 		return
 	}
 
+	// Checking the body from the POST request
 	if len(content) == 0 {
-		log.Println("Empty body")
+		log.Printf("Empty body")
+		http.Error(w, "Request body is empty", http.StatusBadRequest)
 		return
 	} else {
+		// Try to parse the JSON body into a DashboardRegistration struct
 		dashboard := structs.DashboardRegistration{}
 		err = json.Unmarshal(content, &dashboard)
 		if err != nil {
@@ -90,9 +94,13 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			http.Error(w, "Invalid JSON", http.StatusBadRequest)
 			return
 		}
-		id := client.Collection(FirestoreCollection).NewDoc()
-		dashboard.ID = id.ID
-		dashboard.LastChange = time.Now().Format("2006-01-02 15:04")
+
+		// Creating the document
+		id := client.Collection(FirestoreCollection).NewDoc() // This way I can add the ID to the dashboard as well as to the collection
+		dashboard.ID = id.ID                                  // Saving the generated ID in the struct
+		dashboard.LastChange = time.Now().Format("20060102 15:04")
+
+		// Writing the dashboard to the database
 		_, err = id.Set(ctx, dashboard)
 		if err != nil {
 			log.Printf("Error adding dashboard: %v", err)
@@ -100,17 +108,87 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 			return
 		}
 
-		log.Println("Dashboard added successfully!")
-		//http.Error(w, id.ID, http.StatusOK)
-
+		log.Printf("Dashboard added successfully!")
 		//  Trigger webhook with event "REGISTER"
 		notificationHandler := NewNotificationHandler(client)
-		notifISO := strings.ToUpper(dashboard.IsoCode) // better name here maybe?
-		go notificationHandler.TriggerWebhooks("REGISTER", notifISO)
+		isoForNotif := strings.ToUpper(dashboard.IsoCode)
+		go notificationHandler.TriggerWebhooks("REGISTER", isoForNotif)
 
-		// Return ID to client
+		// Return ID and LastChange to client
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"id": id.ID, "lastChange": dashboard.LastChange})
+	}
+}
+
+/*
+viewDashboards Returns all the documents and their content from the database back to the user. Triggers are implemented accordingly.
+Katerina R.
+*/
+func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
+	log.Printf("Received %s request.", r.Method)
+
+	// Query all documents from the collection
+	documents := client.Collection(FirestoreCollection).Documents(ctx)
+
+	var dashboards []struct {
+		ID         string           `json:"id"`
+		Country    string           `json:"country"`
+		IsoCode    string           `json:"isoCode"`
+		Features   structs.Features `json:"features"`
+		LastChange string           `json:"lastChange"`
+	}
+
+	// Iterating thought documents
+	for {
+		doc, err := documents.Next()
+		if err != nil {
+			if err == iterator.Done { // No document
+				log.Printf("No dashboards found.")
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusOK)
+				json.NewEncoder(w).Encode([]any{})
+				return
+			}
+			// Unexpected error while iterating
+			log.Printf("Error iterating dashboards: %v", err)
+			http.Error(w, "Error iterating dashboards", http.StatusInternalServerError)
+			return
+		}
+		// Deserialize Firestore document into DashboardRegistration
+		var dashboard structs.DashboardRegistration
+		if err := doc.DataTo(&dashboard); err != nil {
+			log.Printf("Error converting dashboard to struct: %v", err)
+			http.Error(w, "Error converting dashboard to struct", http.StatusInternalServerError)
+			return
+		}
+
+		// Append the dashboard data to the response list
+		dashboards = append(dashboards, struct {
+			ID         string           `json:"id"`
+			Country    string           `json:"country"`
+			IsoCode    string           `json:"isoCode"`
+			Features   structs.Features `json:"features"`
+			LastChange string           `json:"lastChange"`
+		}{
+			ID:         doc.Ref.ID,
+			Country:    dashboard.Country,
+			IsoCode:    dashboard.IsoCode,
+			Features:   dashboard.Features,
+			LastChange: dashboard.LastChange,
+		})
+
+		// Trigger webhook for event INVOKE
+		notificationHandler := NewNotificationHandler(client)
+		isoForNotif := strings.ToUpper(dashboard.IsoCode)
+		go notificationHandler.TriggerWebhooks("INVOKE", isoForNotif)
+	}
+
+	// Return the list of dashboards as JSON
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(dashboards); err != nil {
+		log.Printf("Error encoding dashboards: %v", err)
+		http.Error(w, "Error encoding dashboards", http.StatusInternalServerError)
 	}
 }
 
@@ -172,69 +250,6 @@ func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 	log.Println(notifISO)
 	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 
-}
-
-/*
-Returns all the documents and their content from the database back to the user.
-Katerina R.
-*/
-func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
-
-	log.Println("Received " + r.Method + " request.")
-	// or items:
-	content := client.Collection(FirestoreCollection).Documents(ctx)
-
-	var dashboards []struct {
-		ID         string           `json:"id"`
-		Country    string           `json:"country"`
-		IsoCode    string           `json:"isoCode"`
-		Features   structs.Features `json:"features"`
-		LastChange string           `json:"lastChange"`
-	}
-
-	for {
-		doc, err := content.Next()
-		if err != nil {
-			if err == iterator.Done {
-				break
-			}
-			log.Println("Error iterating dashboards: %v", err)
-			http.Error(w, "Error iterating dashboards", http.StatusInternalServerError)
-			return
-		}
-		var dashboard structs.DashboardRegistration
-		if err := doc.DataTo(&dashboard); err != nil {
-			log.Println("Error converting dashboard to struct: %v", err)
-			http.Error(w, "Error converting dashboard to struct", http.StatusInternalServerError)
-			return
-		}
-
-		dashboards = append(dashboards, struct {
-			ID         string           `json:"id"`
-			Country    string           `json:"country"`
-			IsoCode    string           `json:"isoCode"`
-			Features   structs.Features `json:"features"`
-			LastChange string           `json:"lastChange"`
-		}{
-			ID:         doc.Ref.ID,
-			Country:    dashboard.Country,
-			IsoCode:    dashboard.IsoCode,
-			Features:   dashboard.Features,
-			LastChange: dashboard.LastChange, // needs work to perform correctly!!! and also maybe use this format? ("2006-01-02 15:04"), easier to read
-		})
-
-		// Trigger webhook for event INVOKE
-		notificationHandler := NewNotificationHandler(client)
-		notifISO := strings.ToUpper(dashboard.IsoCode)
-		go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	if err := json.NewEncoder(w).Encode(dashboards); err != nil {
-		log.Println("Error encoding dashboards: %v", err)
-		http.Error(w, "Error encoding dashboards", http.StatusInternalServerError)
-	}
 }
 
 /*
