@@ -1,12 +1,15 @@
 package handlers
-//Written by: All members
+
+// Edited by all members
 import (
 	"fmt"
 	"net/http"
 )
 
-// HomepageHandler serves the homepage of the Dashboard Notification Service.
-// It provides a simple HTML page with information about the available endpoints.
+/*
+User friendly (readable) homepage.
+Katerina R. & Sofiya Y. I. Ali
+*/
 func HomepageHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed, use GET", http.StatusMethodNotAllowed)
@@ -37,10 +40,14 @@ func HomepageHandler(w http.ResponseWriter, r *http.Request) {
 			<li><code>PUT /dashboard/v1/registrations/{id}</code> -> Replace a dashboard (JSON body)</li>
 			<li><code>DELETE /dashboard/v1/registrations/{id}</code> -> Delete a dashboard</li>
 			<br>
+			<li><code>GET /dashboard/v1/dashboards/{id}</code> -> Retrieve a specific populated dashboard</li>
+			<br>
 			<li><code>POST /dashboard/v1/notifications/</code> -> Register a webhook (JSON body)</li>
 			<li><code>GET /dashboard/v1/notifications/</code> -> List all webhooks</li>
 			<li><code>GET /dashboard/v1/notifications/{id}</code> -> Get webhook by ID</li>
 			<li><code>DELETE /dashboard/v1/notifications/{id}</code> -> Delete webhook by ID</li>
+			<br>
+			<li><code>GET dashboard/v1/status/</code> -> Monitore service availability</li>
 		</ul>
 		<p>You can use <strong>Postman</strong> to test these endpoints.</p>
 	</body>

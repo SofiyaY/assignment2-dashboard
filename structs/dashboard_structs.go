@@ -14,6 +14,7 @@ type DashboardHandler struct {
 }
 
 // Struct for dashboard registration
+// Katerina R. & Katharina K.
 type DashboardRegistration struct {
 	ID         string   `josn:"id" firestore:"id"`
 	Country    string   `json:"country" firestore:"country"`
@@ -23,6 +24,7 @@ type DashboardRegistration struct {
 }
 
 // Dashboard features
+// Katerina R. & Katharina K.
 type Features struct {
 	Temperature      bool     `json:"temperature" firestore:"temperature"`
 	Precipitation    bool     `json:"precipitation" firestore:"precipitation"`
@@ -34,6 +36,7 @@ type Features struct {
 }
 
 // Struct for the populated dashboards
+// Katerina R.
 type PopulatedDashboard struct {
 	Country       string            `json:"country"`
 	IsoCode       string            `json:"isoCode"`
@@ -41,7 +44,8 @@ type PopulatedDashboard struct {
 	LastRetrieval string            `json:"lastRetrieval"`
 }
 
-// Populated dashboard features
+// Populated dashboard features (for API calls). These do not need the firestore name because they will never be stored there
+// Katerina R.
 type PopulatedFeatures struct {
 	Temperature      *float64              `json:"temperature"` // Reference because this way we can indicate that the value is not set, and not just returning 0.0!!
 	Precipitation    *float64              `json:"precipitation"`
@@ -53,6 +57,7 @@ type PopulatedFeatures struct {
 }
 
 // Struct for the coordinates for the populated features
+// Katerina R.
 type PopulatedCoordinates struct {
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`
