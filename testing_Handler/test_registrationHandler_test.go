@@ -17,7 +17,7 @@ import (
 
 func setupFirestoreStub(t *testing.T) (*firestore.Client, context.Context) {
 	ctx := context.Background()
-	opt := option.WithCredentialsFile("test-credentials")
+	opt := option.WithCredentialsFile("assignment-2-ddecb-firebase-adminsdk-fbsvc-a5351324e0.json")
 	client, err := firestore.NewClient(ctx, "assignment-2-ddecb", opt)
 	if err != nil {
 		t.Fatalf("Failed to create Firestore client: %v", err)
@@ -73,7 +73,7 @@ func TestViewDashboard_Success(t *testing.T) {
 	}
 
 	if got.Country != "Norway" || got.IsoCode != "NO" {
-		t.Errorf("Unexpected dashboard dashboard country/isocode, got %v", testDashboard.Country, got.Country)
+		t.Errorf("Unexpected dashboard country/isocode, expected %v, got %v", testDashboard.Country, got.Country)
 	}
 
 }
