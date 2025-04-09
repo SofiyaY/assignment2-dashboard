@@ -55,6 +55,14 @@ go run main.go
     *(Write external API's here)
 ---
 
+## Error handling
+`200 - OK`
+`204 - No Content` After deleting the dashboard
+`404 - Not Found`
+`405 - Method Not Allowed`
+`500 - Internal Server Error`
+---
+
 ## Contributions
 
 | Member    | Responsibilities                                                                                         |
