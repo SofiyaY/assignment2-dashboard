@@ -115,7 +115,7 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 }
 
 /*
-Lists all the documents in the collection (see constant above) to the user.
+Lists a specific documents in the collection to the user. Reqeuested after a specific ID.
 Katharina
 */
 func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
@@ -247,16 +247,6 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 
 	log.Println("Received " + r.Method + " request to delete dashboard: " + dashboardId)
 
-	/*parts := strings.Split(path, "/")
-	if len(parts) < 5 || parts[4] == "" {
-		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
-		return
-	}
-	dashboardId := parts[4]
-	*/
-	// Test for embedded message ID
-	//dashboardId := r.PathValue("id")
-
 	//validate that the dashboardId is not empty
 	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
@@ -346,12 +336,4 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 	notifISO := strings.ToUpper(update.IsoCode)
 	go notificationHandler.TriggerWebhooks("CHANGE", notifISO)
 
-	//Test for embedded message ID
-	//dashboardId := r.PathValue("id")
-
-	//if dashboardId != "" {
-	// Extract individual message
-
 }
-
-// !!! NB/Viktig: LastChange: time.Now().Format("20060102 15:04")!!!

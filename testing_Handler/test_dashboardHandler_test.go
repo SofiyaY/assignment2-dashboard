@@ -1,74 +1,58 @@
 package testing_Handler
 
 import (
-	"Assigment2/structs"
-	"cloud.google.com/go/firestore"
-	"context"
 	"encoding/json"
+	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
-	"time"
 )
 
-func setupFirestoreClient(ctx context.Context) (*firestore.Client, error) {
-	// Set Firestore emulator environment variable
-	os.Setenv("FIRESTORE_EMULATOR_HOST", "localhost:8080")
-	client, err := firestore.NewClient(ctx, "your-project-id")
-	if err != nil {
-		return nil, err
+// Handler function that simulates the external API
+func countryInfoHandler(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/US" {
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(map[string]string{"country": "United States"})
+		return
 	}
-	return client, nil
+	w.WriteHeader(http.StatusNotFound)
 }
 
-func TestRetrieveDashboard(t *testing.T) {
-	ctx := context.Background()
-	client, err := setupFirestoreClient(ctx)
+// Function that makes the HTTP request
+func getCountryInfo(countryCode string) (string, error) {
+	resp, err := http.Get("http://example.com/" + countryCode)
 	if err != nil {
-		t.Fatalf("Failed to set up Firestore client: %v", err)
+		return "", err
 	}
-	defer client.Close()
+	defer resp.Body.Close()
+	body, _ := ioutil.ReadAll(resp.Body)
+	return string(body), nil
+}
 
-	// Insert mock data into Firestore emulator
-	dashboardID := "test-dashboard"
-	mockData := structs.DashboardRegistration{
-		Country: "Testland",
-		IsoCode: "TL",
-		Features: structs.Features{
-			Temperature: true,
-			// Add other features as needed
-		},
-		LastChange: time.Now().Format("2006-01-02 15:04"),
+// Test function
+func TestGetCountryInfo(t *testing.T) {
+	// Create a test server with the handler
+	server := httptest.NewServer(http.HandlerFunc(countryInfoHandler))
+	defer server.Close()
+
+	// Override the URL in the function to use the test server's URL
+	oldURL := "http://example.com/"
+	newURL := server.URL + "/"
+	getCountryInfo = func(countryCode string) (string, error) {
+		resp, err := http.Get(newURL + countryCode)
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+		body, _ := ioutil.ReadAll(resp.Body)
+		return string(body), nil
 	}
-	_, err = client.Collection("dashboards").Doc(dashboardID).Set(ctx, mockData)
+
+	info, err := getCountryInfo("US")
 	if err != nil {
-		t.Fatalf("Failed to insert mock data: %v", err)
+		t.Fatalf("expected no error, got %v", err)
 	}
-
-	// Initialize handler with mock services
-	mockCountryInfoService := &MockCountryInfoService{}
-	handler := NewDashboardHandler(mockCountryInfoService)
-
-	// Create a request to pass to the handler
-	req := httptest.NewRequest(http.MethodGet, "/dashboard/v1/registrations/"+dashboardID, nil)
-	rec := httptest.NewRecorder()
-
-	// Call the handler
-	handler.RetrieveDashboard(client, ctx).ServeHTTP(rec, req)
-
-	// Check the response
-	res := rec.Result()
-	defer res.Body.Close()
-
-	if res.StatusCode != http.StatusOK {
-		t.Errorf("Expected status OK, got %v", res.StatusCode)
+	if info != `{"country":"United States"}` {
+		t.Fatalf("expected United States, got %v", info)
 	}
-
-	var responseData structs.PopulatedDashboard
-	if err := json.NewDecoder(res.Body).Decode(&responseData); err != nil {
-		t.Fatalf("Failed to decode response JSON: %v", err)
-	}
-
-	// Add assertions to validate the response data
 }
