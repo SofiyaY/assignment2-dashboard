@@ -1,6 +1,6 @@
 package testing_Handler
 
-//Implemented by Sofiya
+//Implemented by Sofiya, struggeled by katharina
 import (
 	"Assigment2/handlers"
 	"cloud.google.com/go/firestore"
