@@ -1,6 +1,6 @@
 package handlers
 
-// Written by: Katerina R.
+// Written by Katerina R.
 
 import (
 	"Assigment2/structs"
@@ -24,12 +24,17 @@ Katerina R.
 */
 func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, int, float64, error) {
 	url := fmt.Sprintf("%s/%s", REST_COUNTRIES_API, strings.ToLower(countryCode)) // Forming the string for the URL
-	//Debugging: log.Printf("GET %s", url)
+	// Debugging: log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
 		return "", structs.PopulatedCoordinates{}, 0, 0, err
 	}
 	defer resp.Body.Close()
+
+	// Checking for HTTP error codes
+	if resp.StatusCode != http.StatusOK {
+		return "", structs.PopulatedCoordinates{}, 0, 0, fmt.Errorf("REST Countries API returned status %d", resp.StatusCode)
+	}
 
 	// Parsing data
 	var data []structs.CountryData
@@ -41,16 +46,18 @@ func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, i
 	country := data[0]
 	capital := ""
 	if len(country.Capital) > 0 {
-		capital = country.Capital[0]
+		capital = country.Capital[0] // First capital if multiple are available
 	}
 	area := country.Area
 	population := country.Population
 	coordinates := structs.Coordinates{}
 	if len(country.LatLng) >= 2 {
 		coordinates = structs.Coordinates{
-			Latitude:  float64(country.LatLng[0]), // These values are should be float, but API mostly returns ints for the coordinates
+			Latitude:  float64(country.LatLng[0]), // These values are should be floats, but API mostly returns ints for the coordinates
 			Longitude: float64(country.LatLng[1]),
 		}
+	} else if len(country.LatLng) < 2 { // Not enough coordinates, trying to avoid panic
+		return "", structs.PopulatedCoordinates{}, 0, 0, fmt.Errorf("incomplete coordinate data")
 	}
 
 	return capital, structs.PopulatedCoordinates(coordinates), population, area, nil
@@ -62,12 +69,17 @@ Katerina R.
 */
 func getWeather(latitude, longitude float64) (float64, float64, error) {
 	url := fmt.Sprintf("%slatitude=%f&longitude=%f&hourly=temperature_2m,precipitation", OPEN_METEO_API, latitude, longitude) // Using precipitation, not precipitation_probability
-	log.Printf("GET %s", url)
+	// Debugging: log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
 		return 0, 0, err
 	}
 	defer resp.Body.Close()
+
+	// Checking for HTTP error codes
+	if resp.StatusCode != http.StatusOK {
+		return 0, 0, fmt.Errorf("weather API returned status %d", resp.StatusCode)
+	}
 
 	// Parsing data
 	var data map[string]interface{}
@@ -106,16 +118,21 @@ API call for the currency using the dashboard configuration to populate the dash
 Katerina R.
 */
 func getCurrency(currencies []string) (map[string]float64, error) {
-	correncyResult := make(map[string]float64) // better name is needed!!
-	baseCurrency := strings.ToUpper(currencies[0])
+	correncyResult := make(map[string]float64)
+	baseCurrency := strings.ToUpper(currencies[0]) // Using the first currency from the list
 
 	url := fmt.Sprintf("%s/%s", CURRENCY_API, baseCurrency)
-	log.Printf("GET %s", url)
+	// Debugging: log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch data for %s: %v", baseCurrency, err)
 	}
 	defer resp.Body.Close()
+
+	// Checking for HTTP error codes
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("currency API returned status %d for %s", resp.StatusCode, baseCurrency)
+	}
 
 	var data map[string]interface{}
 	body, err := io.ReadAll(resp.Body)
@@ -170,7 +187,7 @@ Katerina R.
 */
 func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		log.Println("Received " + r.Method + " request.")
+		log.Printf("Received %s request.", r.Method)
 
 		//Get the parts from the URL path, a different approach than in registration handler
 		path := r.URL.Path
@@ -187,7 +204,7 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 			return
 		}
 
-		log.Println("Received request for dashboard with ID: " + id)
+		log.Printf("Received request for dashboard with ID: %s", id)
 
 		// this part needs work to impliment reading the dashboard and sending the data to the functions
 
@@ -246,7 +263,6 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 		}
 
 		// Get the currencies data
-		// Testing with NOK here
 		currencies, err := getCurrency(response.Features.TargetCurrencies)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
