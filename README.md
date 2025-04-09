@@ -73,11 +73,11 @@ go run main.go
 
 ## Contributions
 
-| Member    | Responsibilities                                                                                                           |
-|-----------|----------------------------------------------------------------------------------------------------------------------------|
-| Sofiya    | notifications_handler and corresponding structs, and connecting trigger webhooks to registration_handler as well as testing |
-| Katerina  | docker, dashboards_handler and corresponding structs, as well as integration with external APIs, registration_handler      |
-| Katharina | status_handler and corresponding structs and registration_handler as well as testing.                                      |
+| Member    | Responsibilities                                                                                                             |
+|-----------|------------------------------------------------------------------------------------------------------------------------------|
+| Sofiya    | notifications_handler and corresponding structs, and connecting trigger webhooks to registration_handler as well as testing. |
+| Katerina  | docker, dashboards_handler and corresponding structs, as well as integration with external APIs, registration_handler.       |
+| Katharina | status_handler and corresponding structs and registration_handler.                                                           |
 
 ---
 
