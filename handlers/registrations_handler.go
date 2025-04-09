@@ -116,17 +116,20 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 
 /*
 Lists all the documents in the collection (see constant above) to the user.
+Katharina
 */
 func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
 	ctx context.Context, dashboardId string) {
 
 	log.Println("Received "+r.Method+" request. Dashboard:", dashboardId)
 
+	//validate the dashboardId
 	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
 	}
 
+	//retrieve the document from Firestore, specifying dashboardId
 	doc, err := client.Collection(FirestoreCollection).Doc(dashboardId).Get(ctx)
 	if err != nil {
 		log.Println("Dashboard not found", err)
@@ -134,6 +137,7 @@ func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		return
 	}
 
+	//deserialize the document into a DashboardRegistration struct
 	var dashboard structs.DashboardRegistration
 	if err := doc.DataTo(&dashboard); err != nil {
 		log.Println("Error decoding Firestore document:", err)
@@ -141,6 +145,7 @@ func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 		return
 	}
 
+	//will insure that the document has a reference ID that is valid
 	if doc.Ref.ID == "" {
 		log.Println("Dashboard has no reference ID in Firestore Document")
 		http.Error(w, "Dashboard has no reference ID in Firestore Document", http.StatusBadRequest)
@@ -148,10 +153,12 @@ func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 	}
 	dashboard.ID = doc.Ref.ID
 
+	//failback if the lastChange field is empty
 	if dashboard.LastChange == "" {
 		dashboard.LastChange = "unknown"
 	}
 
+	//send the dashboard data back to the user in JSON format
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	if err := json.NewEncoder(w).Encode(dashboard); err != nil {
@@ -231,7 +238,9 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 }
 
 /*
-Lists all the documents in the collection (see constant above) to the user.
+deleteDashboard deletes a dashboard from the Firestore database. this is based on a provided ID. it will return
+a 204 status code if successful, or an error message if not. This also triggers a webhook for DELETE.
+Katharina
 */
 func deleteDashboard(w http.ResponseWriter, r *http.Request,
 	client *firestore.Client, ctx context.Context, dashboardId string) {
@@ -248,15 +257,17 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 	// Test for embedded message ID
 	//dashboardId := r.PathValue("id")
 
+	//validate that the dashboardId is not empty
 	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 		return
 		//
 	}
 
+	//reference for the document to be deleted
 	docRef := client.Collection(FirestoreCollection).Doc(dashboardId)
 
-	//first check if the document exists
+	//Check if the document exists
 	doc, err := docRef.Get(ctx)
 	if err != nil {
 		log.Println("Dashboard not found", err)
@@ -265,20 +276,25 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 	}
 
 	//Webhook
+	//decode the document into a DashboardRegistration struct to extract the webhook
 	var dashboard structs.DashboardRegistration
 	if err := doc.DataTo(&dashboard); err != nil {
 		log.Println("Error decoding Firestore document:", err)
 		http.Error(w, "Error decoding dashboard data", http.StatusInternalServerError)
 		return
 	}
+
+	//delete the document from Firestore
 	_, err = docRef.Delete(ctx)
 	if err != nil {
 		log.Println("Failed to delete dashboard:", err)
 		http.Error(w, "Failed to delete dashboard", http.StatusInternalServerError)
 		return
 	}
+
+	//send a 204 No Content response on successfull deletion
 	w.WriteHeader(http.StatusNoContent)
-	// Trigger webhook for DELETE
+	// Trigger webhook for DELETE, asynchronous
 	notificationHandler := NewNotificationHandler(client)
 	notifISO := strings.ToUpper(dashboard.IsoCode)
 	go notificationHandler.TriggerWebhooks("DELETE", notifISO)
@@ -286,13 +302,17 @@ func deleteDashboard(w http.ResponseWriter, r *http.Request,
 }
 
 /*
-Lists all the documents in the collection (see constant above) to the user. EDIT FUNCTION
+replaceDashboard replaces the content (or updates) of a dashboard in the Firestore database. it decodes a new dashboard
+config from the request body and saves it to the database. it updates timestamp of lastchange
+and triggers a webhook for CHANGE.
+Katharina
 */
 func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client,
 	ctx context.Context, dashboardId string) {
 
 	log.Println("Received " + r.Method + " request on ID:" + dashboardId)
 
+	//validate that the dashboardId is not empty
 	if dashboardId == "" {
 		http.Error(w, "Missing dashboard ID", http.StatusBadRequest)
 	}
@@ -305,19 +325,21 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 		return
 	}
 
-	//override
+	//override, or set the ID of the dashboard to be updated
 	update.ID = dashboardId
 
-	//update lastchange
+	//update lastchange, with format YYYYMMDD HH:MM
 	update.LastChange = time.Now().Format("20060102 15:04")
 
-	//save/replace the document in firestore
+	//save/replace/override the document in firestore
 	_, err := client.Collection(FirestoreCollection).Doc(dashboardId).Set(ctx, update)
 	if err != nil {
 		log.Println("Failed to update dashboard:", err)
 		http.Error(w, "Failed to update dashboard", http.StatusInternalServerError)
 		return
 	}
+
+	//send a 204 No Content response on successful update
 	w.WriteHeader(http.StatusNoContent)
 	// Trigger webhook for REPLACE/CHANGE
 	notificationHandler := NewNotificationHandler(client)
