@@ -1,4 +1,4 @@
-package Testing_Handler
+package testing_handler
 
 import (
 	"cloud.google.com/go/firestore"

@@ -16,15 +16,20 @@ import (
 	"time"
 )
 
+/*
+API call for the country info to populate the dashboard with.
+Katerina R.
+*/
 func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, int, float64, error) {
-	url := fmt.Sprintf("%s/%s", REST_COUNTRIES_API, strings.ToLower(countryCode))
-	log.Printf("GET %s", url)
+	url := fmt.Sprintf("%s/%s", REST_COUNTRIES_API, strings.ToLower(countryCode)) // Forming the string for the URL
+	//Debugging: log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
 		return "", structs.PopulatedCoordinates{}, 0, 0, err
 	}
 	defer resp.Body.Close()
 
+	// Parsing data
 	var data []structs.CountryData
 	err = json.NewDecoder(resp.Body).Decode(&data)
 	if err != nil || len(data) == 0 {
@@ -32,7 +37,6 @@ func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, i
 	}
 
 	country := data[0]
-
 	capital := ""
 	if len(country.Capital) > 0 {
 		capital = country.Capital[0]
@@ -42,7 +46,7 @@ func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, i
 	coordinates := structs.Coordinates{}
 	if len(country.LatLng) >= 2 {
 		coordinates = structs.Coordinates{
-			Latitude:  float64(country.LatLng[0]), // blir ikke returnert som FLOAT!!!
+			Latitude:  float64(country.LatLng[0]), // These values are should be float, but API mostly returns ints for the coordinates
 			Longitude: float64(country.LatLng[1]),
 		}
 	}
@@ -50,8 +54,12 @@ func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, i
 	return capital, structs.PopulatedCoordinates(coordinates), population, area, nil
 }
 
+/*
+API call for the weather using the country coordinates to populate the dashboard with.
+Katerina R.
+*/
 func getWeather(latitude, longitude float64) (float64, float64, error) {
-	url := fmt.Sprintf("%slatitude=%f&longitude=%f&hourly=temperature_2m,precipitation", OPEN_METEO_API, latitude, longitude)
+	url := fmt.Sprintf("%slatitude=%f&longitude=%f&hourly=temperature_2m,precipitation", OPEN_METEO_API, latitude, longitude) // Using precipitation, not precipitation_probability
 	log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
@@ -59,6 +67,7 @@ func getWeather(latitude, longitude float64) (float64, float64, error) {
 	}
 	defer resp.Body.Close()
 
+	// Parsing data
 	var data map[string]interface{}
 	body, err := io.ReadAll(resp.Body)
 	err = json.Unmarshal(body, &data)
@@ -71,8 +80,8 @@ func getWeather(latitude, longitude float64) (float64, float64, error) {
 		return 0, 0, fmt.Errorf("failed to extract hourly weather data")
 	}
 
-	tempuratures := hourlyData["temperature_2m"].([]interface{})
-	percipitations := hourlyData["precipitation"].([]interface{})
+	tempuratures := hourlyData["temperature_2m"].([]interface{})  // All the tempuratures values returned from API
+	percipitations := hourlyData["precipitation"].([]interface{}) // All the percipitations -''-
 
 	// Calculating mean
 	var totalTemp float64
@@ -85,11 +94,15 @@ func getWeather(latitude, longitude float64) (float64, float64, error) {
 	for _, perc := range percipitations {
 		totalPercip += perc.(float64)
 	}
-	meanPercip := totalPercip / float64(len(percipitations)) // like should it be hourly or probability?!
+	meanPercip := totalPercip / float64(len(percipitations))
 
 	return meanTemp, meanPercip, nil
 }
 
+/*
+API call for the currency using the dashboard configuration to populate the dashboard with.
+Katerina R.
+*/
 func getCurrency(currencies []string) (map[string]float64, error) {
 	correncyResult := make(map[string]float64) // better name is needed!!
 	baseCurrency := strings.ToUpper(currencies[0])
@@ -132,6 +145,10 @@ func getCurrency(currencies []string) (map[string]float64, error) {
 	return correncyResult, nil
 }
 
+/*
+Returns all the documents and their content from the database back to the user.
+Katerina R.
+*/
 func getDashboard(ctx context.Context, client *firestore.Client, id string) (*structs.DashboardRegistration, error) {
 	doc, err := client.Collection(FirestoreCollection).Doc(id).Get(ctx)
 	if err != nil {
@@ -145,7 +162,10 @@ func getDashboard(ctx context.Context, client *firestore.Client, id string) (*st
 	return &dashboard, nil
 }
 
-// !!!Needs fixing to get the bools from the dashboard!!
+/*
+Returns all the documents and their content from the database back to the user.
+Katerina R.
+*/
 func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log.Println("Received " + r.Method + " request.")

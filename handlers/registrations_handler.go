@@ -18,9 +18,8 @@ import (
 )
 
 /*
-Handler for all dashboard-related operations
+HandleDashboardID handler for all dashboard-related operations (GET, PUT, DELETE) using ID
 */
-// HandleDashboardID handles specific dashboard actions (GET, PUT, DELETE)
 func HandleDashboardID(client *firestore.Client, ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := strings.TrimPrefix(r.URL.Path, "/dashboard/v1/registrations/")
@@ -44,7 +43,10 @@ func HandleDashboardID(client *firestore.Client, ctx context.Context) http.Handl
 	}
 }
 
-// HandleDashboard handles dashboard actions for creating (POST) and viewing (GET) dashboards
+/*
+HandleDashboardID handler for all dashboard-related operations (POST, GET) without ID
+Katerina R.
+*/
 func HandleDashboard(client *firestore.Client, ctx context.Context) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -60,12 +62,9 @@ func HandleDashboard(client *firestore.Client, ctx context.Context) http.Handler
 	}
 }
 
-// NewDashboardHandler initializes a new handler with Firestore client
-/*func DashboardHandler(client *firestore.Client) *DashboardHandler {
-	return &DashboardHandler{client: client}
-}
 /*
 Reads a string from the body in plain-text and sends it to Firestore to be registered as a dashboard.
+Katerina R.
 */
 func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 	log.Println("Received " + r.Method + " request.")
@@ -111,9 +110,6 @@ func addDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Clie
 		json.NewEncoder(w).Encode(map[string]string{"id": id.ID, "lastChange": dashboard.LastChange})
 	}
 }
-
-/*
-Lists all the documents in the collection (see constant above) to the user.
 
 /*
 Lists all the documents in the collection (see constant above) to the user.
@@ -169,7 +165,8 @@ func viewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 }
 
 /*
-Reads a string from the body in plain-text and sends it to Firestore to be registered as a document.
+Returns all the documents and their content from the database back to the user.
+Katerina R.
 */
 func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Client, ctx context.Context) {
 
@@ -318,7 +315,6 @@ func replaceDashboard(w http.ResponseWriter, r *http.Request, client *firestore.
 		http.Error(w, "Failed to update dashboard", http.StatusInternalServerError)
 		return
 	}
-
 	w.WriteHeader(http.StatusNoContent)
 	// Trigger webhook for REPLACE/CHANGE
 	notificationHandler := NewNotificationHandler(client)
