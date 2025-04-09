@@ -1,4 +1,6 @@
 package handlers
+
+// Written by: Sofiy
 // Written by: Sofiya
 import (
 	"Assigment2/structs"
@@ -88,11 +90,11 @@ func (h *NotificationHandler) RegisterWebhook(w http.ResponseWriter, r *http.Req
 		log.Printf("Error unmarshalling body from POST request: %v", err)
 		http.Error(w, "Invalid JSON", http.StatusBadRequest)
 		return
-	}
+	// If the request body is empty, return a 400 Bad Request
      	// If the request body is empty, return a 400 Bad Request
 	id := client.Collection(FirestoreNotifications).NewDoc()
 	webhook.ID = id.ID
-	_, err = id.Set(ctx, webhook)
+	// If there is an error in adding the document to Firestore, log the error and return a 500 Internal Server Error
    	// If there is an error in adding the document to Firestore, log the error and return a 500 Internal Server Error
 	if err != nil {
 		log.Printf("Error adding dashboard: %v", err)
