@@ -28,7 +28,7 @@ func (h *StatusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	countriesAPI := status.PingURL("http://129.241.150.113:8080/v3.1/all")
 	meteoAPI := status.PingURL("https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&hourly=temperature_2m")
-	currencyAPI := status.PingURL("http://129.241.150.113:9090/currency/NO")
+	currencyAPI := status.PingURL("http://129.241.150.113:9090/currency/NOK")
 
 	webhooks := 0
 	notifStatus := 500

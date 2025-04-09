@@ -48,7 +48,7 @@ func HomepageHandler(w http.ResponseWriter, r *http.Request) {
 			<li><code>GET /dashboard/v1/notifications/{id}</code> -> Get webhook by ID</li>
 			<li><code>DELETE /dashboard/v1/notifications/{id}</code> -> Delete webhook by ID</li>
 			<br>
-			<li><code>GET dashboard/v1/status/</code> -> Monitore service availability</li>
+			<li><code>GET /dashboard/v1/status/</code> -> Monitore service availability</li>
 		</ul>
 		<p>You can use <strong>Postman</strong> to test these endpoints.</p>
 	</body>
