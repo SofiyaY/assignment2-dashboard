@@ -3,6 +3,7 @@
 #  Countries Dashboard Service
 # Assignment 2
 
+
 ## Project info
 * This Project is a web application that allows users to create, read, update, and delete dashboard configurations.
 * It retrieves populated dashboards from external APIs
@@ -11,6 +12,11 @@
   updated, or deleted.
 * The service is deployed using Docker and OpenStack, and persists data using Firestore.
 
+## Team members
+- Katerina Radchenko
+- Katharina Kivle
+- Sofiya Yasim Ibrahim Ali
+
 ## Gitlab
 
 
@@ -18,11 +24,6 @@
 
 git remote add origin https://git.gvk.idi.ntnu.no/course/prog2005/prog2005-2025-workspace/katerinr/assignment-2.git
 ```
-
-## Team members
-- Katerina Radchenko
-- Katharina Kivle
-- Sofiya Yasim Ibrahim Ali
 
 ## Test and Deploy
 To test the application, run the following command:
@@ -52,11 +53,12 @@ go run main.go
 - Database: Firestore (Firebase)
 - Hosting: Docker + OpenStack (SkyHigh)
 - External APIs:
-    *(Write external API's here)
+  - REST Countries
+  - Open-Meteo
+  - Currency API
 ---
 
 ## Error handling
-
 `200 - OK`
 
 `204 - No Content` After deleting the dashboard
@@ -66,15 +68,16 @@ go run main.go
 `405 - Method Not Allowed`
 
 `500 - Internal Server Error`
+
 ---
 
 ## Contributions
 
-| Member    | Responsibilities                                                                                                            |
-|-----------|-----------------------------------------------------------------------------------------------------------------------------|
+| Member    | Responsibilities                                                                                                           |
+|-----------|----------------------------------------------------------------------------------------------------------------------------|
 | Sofiya    | notifications_handler and corresponding structs, and connecting trigger webhooks to registration_handler as well as testing |
-| Katerina  | docker, dashboards_handler and corresponding structs, as well as integration with external APIs, registration_handler       |
-| Katharina | status_handler and corresponding structs and registration_handler as well as testing.                                       |
+| Katerina  | docker, dashboards_handler and corresponding structs, as well as integration with external APIs, registration_handler      |
+| Katharina | status_handler and corresponding structs and registration_handler as well as testing.                                      |
 
 ---
 
@@ -104,8 +107,30 @@ Use the following URL to run the service:
 ##  Details
 
 - All time formats are in `"YYYYMMDD HH:mm"` format
-- External APIs should be stubbed during tests
 - Country/ISO code must be provided for valid webhook matching
 - Each webhook registration is persistent and survives service restarts
 
+## Testing
 
+
+A range of tests have been implemented to ensure that the core functionality of the system works as expected. These tests cover handling of webhooks, creation and retrieval of dashboards, as well as system status verification.
+
+The focus of the tests has been to:
+- Validate the use of correct HTTP methods (such as GET, POST, and DELETE).
+- Ensure the system correctly handles invalid requests, such as malformed JSON or missing IDs.
+- Check response codes and error handling to ensure the correct status is returned in various scenarios.
+
+The tests are written using Go’s built-in `testing` package, along with `assert` for clear and expressive validation.
+
+#### Example command to run the tests:
+```bash
+go test 
+```
+
+The tests are located in the `testing_Handler` folder and cover the following components:
+- `notification_Handler`
+- `registrations_Handler`
+- `status_Handler`
+- `dashboards_Handler`
+
+These tests help ensure the reliability of the system by catching errors early and supporting robust, stable operation.
