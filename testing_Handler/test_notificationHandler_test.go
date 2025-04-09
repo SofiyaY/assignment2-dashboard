@@ -1,5 +1,6 @@
 package testing_Handler
 
+//Implemented by Sofiya
 import (
 	"Assigment2/handlers"
 	"cloud.google.com/go/firestore"
@@ -95,7 +96,7 @@ func TestGetAllWebhooks_InvalidMethod(t *testing.T) {
 	assert.Equal(t, http.StatusMethodNotAllowed, response.Result().StatusCode)
 }
 
-// TestTriggerWebhooks tester TriggerWebhooks metoden enkelt
+// TestTriggerWebhooks tests the TriggerWebhooks method to ensure it executes without panic or error.
 func TestTriggerWebhooks(t *testing.T) {
 	// Set up the Firestore client
 	client, _ := setupFirestoreStubforNotification(t)
