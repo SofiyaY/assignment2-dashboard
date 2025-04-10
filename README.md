@@ -500,7 +500,7 @@ This project is dockerized and deployed on **OpenStack (SkyHigh)**.
 The first step was setting up OpenStack (and the network, subnet and router), adding new rules to security groups (allowing ingress from 8080 and 22) and finally creating an instance. After connecting to the instance and installing Docker, it was time to create the Dockerfile that will be used to set up the image. Next we build the image and run it:
 ```
 docker build -t assignment-2 .
-docker run -d -p 8080:8080 --restart always assignment-2
+docker run -d -p 8080:8080 --name assignment2 assignment-2
 ```
 #### Testing on your machine
 Use the following URL to run the service:
