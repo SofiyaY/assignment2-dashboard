@@ -16,7 +16,7 @@ type DashboardHandler struct {
 // Struct for dashboard registration
 // Katerina R. & Katharina K.
 type DashboardRegistration struct {
-	ID         string   `josn:"id" firestore:"id"`
+	ID         string   `json:"id" firestore:"id"`
 	Country    string   `json:"country" firestore:"country"`
 	IsoCode    string   `json:"isoCode" firestore:"isoCode"`
 	Features   Features `json:"features" firestore:"features"`

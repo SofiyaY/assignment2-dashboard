@@ -19,28 +19,34 @@ import (
 )
 
 /*
-API call for the country info to populate the dashboard with.
+Helper function getCountryInfo API call for the country info to populate the dashboard with.
 Katerina R.
 */
-func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, int, float64, error) {
+func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, int, float64, string, error) {
 	url := fmt.Sprintf("%s/%s", REST_COUNTRIES_API, strings.ToLower(countryCode)) // Forming the string for the URL
 	// Debugging: log.Printf("GET %s", url)
 	resp, err := http.Get(url)
 	if err != nil {
-		return "", structs.PopulatedCoordinates{}, 0, 0, err
+		return "", structs.PopulatedCoordinates{}, 0, 0, "", err
 	}
 	defer resp.Body.Close()
 
 	// Checking for HTTP error codes
 	if resp.StatusCode != http.StatusOK {
-		return "", structs.PopulatedCoordinates{}, 0, 0, fmt.Errorf("REST Countries API returned status %d", resp.StatusCode)
+		return "", structs.PopulatedCoordinates{}, 0, 0, "", fmt.Errorf("REST Countries API returned status %d", resp.StatusCode)
 	}
 
-	// Parsing data
+	// Read the response body
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", structs.PopulatedCoordinates{}, 0, 0, "", fmt.Errorf("failed to read response body: %v", err)
+	}
+
+	// Parse the data into the CountryData struct
 	var data []structs.CountryData
-	err = json.NewDecoder(resp.Body).Decode(&data)
+	err = json.Unmarshal(body, &data)
 	if err != nil || len(data) == 0 {
-		return "", structs.PopulatedCoordinates{}, 0, 0, fmt.Errorf("failed to parse country data")
+		return "", structs.PopulatedCoordinates{}, 0, 0, "", fmt.Errorf("failed to parse country data: %v", err)
 	}
 
 	country := data[0]
@@ -57,14 +63,20 @@ func getCountryInfo(countryCode string) (string, structs.PopulatedCoordinates, i
 			Longitude: float64(country.LatLng[1]),
 		}
 	} else if len(country.LatLng) < 2 { // Not enough coordinates, trying to avoid panic
-		return "", structs.PopulatedCoordinates{}, 0, 0, fmt.Errorf("incomplete coordinate data")
+		return "", structs.PopulatedCoordinates{}, 0, 0, "", fmt.Errorf("incomplete coordinate data")
 	}
 
-	return capital, structs.PopulatedCoordinates(coordinates), population, area, nil
+	var currencyCode string // The currency code for the country used in getCurrency
+	// Iterate over the currencies map to get the first one
+	for currencyCode = range country.Currencies {
+		break // Exit after getting the first currency
+	}
+
+	return capital, structs.PopulatedCoordinates(coordinates), population, area, currencyCode, nil
 }
 
 /*
-API call for the weather using the country coordinates to populate the dashboard with.
+Helper function getWeather API call for the weather using the country coordinates to populate the dashboard with.
 Katerina R.
 */
 func getWeather(latitude, longitude float64) (float64, float64, error) {
@@ -114,12 +126,11 @@ func getWeather(latitude, longitude float64) (float64, float64, error) {
 }
 
 /*
-API call for the currency using the dashboard configuration to populate the dashboard with.
+Helper function getCurrency API call for the currency using the dashboard configuration to populate the dashboard with.
 Katerina R.
 */
-func getCurrency(currencies []string) (map[string]float64, error) {
+func getCurrency(baseCurrency string, currencies []string) (map[string]float64, error) {
 	correncyResult := make(map[string]float64)
-	baseCurrency := strings.ToUpper(currencies[0]) // Using the first currency from the list
 
 	url := fmt.Sprintf("%s/%s", CURRENCY_API, baseCurrency)
 	// Debugging: log.Printf("GET %s", url)
@@ -134,6 +145,7 @@ func getCurrency(currencies []string) (map[string]float64, error) {
 		return nil, fmt.Errorf("currency API returned status %d for %s", resp.StatusCode, baseCurrency)
 	}
 
+	// Parsing data
 	var data map[string]interface{}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -145,13 +157,9 @@ func getCurrency(currencies []string) (map[string]float64, error) {
 		return nil, fmt.Errorf("failed to parse currency data for %s: %v", baseCurrency, err)
 	}
 
+	// Finding rates for the currency
 	if rates, ok := data["rates"].(map[string]interface{}); ok {
 		for _, currency := range currencies {
-			// Skipping the base currency
-			if currency == baseCurrency {
-				correncyResult[currency] = 1
-				continue
-			}
 			if rate, ok := rates[strings.ToUpper(currency)].(float64); ok {
 				correncyResult[currency] = rate
 			} else {
@@ -165,13 +173,13 @@ func getCurrency(currencies []string) (map[string]float64, error) {
 }
 
 /*
-Returns all the documents and their content from the database back to the user.
+Helper function getDashboard Returns all the documents and their content from the database back to the user.
 Katerina R.
 */
 func getDashboard(ctx context.Context, client *firestore.Client, id string) (*structs.DashboardRegistration, error) {
 	doc, err := client.Collection(FirestoreCollection).Doc(id).Get(ctx)
 	if err != nil {
-		return nil, err // dashboard not found-.- be careful what i return here!!
+		return nil, err // dashboard not found-.- be careful what I return here!!
 	}
 
 	var dashboard structs.DashboardRegistration
@@ -182,7 +190,7 @@ func getDashboard(ctx context.Context, client *firestore.Client, id string) (*st
 }
 
 /*
-Returns all the documents and their content from the database back to the user.
+RetrieveDashboad function that populates the dashboard according to the configurations.
 Katerina R.
 */
 func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.HandlerFunc {
@@ -204,12 +212,10 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 			return
 		}
 
-		log.Printf("Received request for dashboard with ID: %s", id)
-
-		// this part needs work to impliment reading the dashboard and sending the data to the functions
+		// Debugging: log.Printf("Received request for dashboard with ID: %s", id)
 
 		response, err := getDashboard(ctx, client, id)
-		if err != nil { // Needed?
+		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -218,11 +224,13 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 			Country:       response.Country,
 			IsoCode:       response.IsoCode,
 			Features:      structs.PopulatedFeatures{},
-			LastRetrieval: time.Now().Format("2006-01-02 15:04"),
+			LastRetrieval: time.Now().Format("20060102 15:04"),
 		}
 
+		// Checks for what data to send back to user:
+
 		// Get the country data
-		capital, coordinates, population, area, err := getCountryInfo(response.IsoCode)
+		capital, coordinates, population, area, currencyCode, err := getCountryInfo(response.IsoCode)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -263,7 +271,7 @@ func RetrieveDashboad(client *firestore.Client, ctx context.Context) http.Handle
 		}
 
 		// Get the currencies data
-		currencies, err := getCurrency(response.Features.TargetCurrencies)
+		currencies, err := getCurrency(currencyCode, response.Features.TargetCurrencies)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return

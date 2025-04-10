@@ -147,7 +147,7 @@ func viewDashboards(w http.ResponseWriter, r *http.Request, client *firestore.Cl
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(http.StatusOK)
 				json.NewEncoder(w).Encode([]any{})
-				return
+				break
 			}
 			// Unexpected error while iterating
 			log.Printf("Error iterating dashboards: %v", err)
@@ -247,7 +247,6 @@ func ViewDashboard(w http.ResponseWriter, r *http.Request, client *firestore.Cli
 	// Trigger webhook for event INVOKE
 	notificationHandler := NewNotificationHandler(client)
 	notifISO := strings.ToUpper(dashboard.IsoCode)
-	log.Println(notifISO)
 	go notificationHandler.TriggerWebhooks("INVOKE", notifISO)
 
 }

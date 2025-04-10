@@ -2,9 +2,8 @@ package main
 
 import (
 	"Assigment2/handlers"
-
-	"cloud.google.com/go/firestore" // Firestore-specific support
-	"context"                       // State handling across API boundaries; part of native GoLang API
+	"cloud.google.com/go/firestore"
+	"context"
 	_ "encoding/json"
 	_ "errors"
 	firebase "firebase.google.com/go"
@@ -17,11 +16,6 @@ import (
 	_ "time"
 )
 
-/*
-This server shows an example of how to interact with Firebase directly, including
-storing and retrieval of content.
-*/
-
 // Firebase context and client used by Firestore functions throughout the program.
 var ctx context.Context
 var client *firestore.Client
@@ -31,9 +25,6 @@ func main() {
 	// Firebase initialisation
 	ctx = context.Background()
 
-	// We use a service account, load credentials file that you downloaded from your project's settings menu.
-	// It should reside in your project directory.
-	// Make sure this file is git-ignored, since it is the access token to the database.
 	opt := option.WithCredentialsFile("./assignment-2-ddecb-firebase-adminsdk-fbsvc-a5351324e0.json")
 	app, err := firebase.NewApp(ctx, nil, opt)
 	if err != nil {
@@ -53,19 +44,16 @@ func main() {
 		return
 	}
 
-	// Close down client at the end of the function
 	defer client.Close()
 
 	log.Println("Firestore client initialized successfully!")
 
 	PORT := "8080"
 
-	// Making code more versatile
 	if os.Getenv("PORT") != "" {
 		PORT = os.Getenv("PORT")
 	}
 
-	// Override port with default port if not provided (e.g. local deployment)
 	if PORT == "" {
 		log.Println("$PORT has not been set. Default: 8080")
 		PORT = "8080"
@@ -73,7 +61,6 @@ func main() {
 
 	router := http.NewServeMux()
 
-	//homepage
 	router.HandleFunc("/", handlers.HomepageHandler)
 	router.HandleFunc("/dashboard/v1/registrations/", handlers.HandleDashboard(client, ctx))
 	router.HandleFunc("/dashboard/v1/registrations/{id}", handlers.HandleDashboardID(client, ctx))
