@@ -485,6 +485,41 @@ HTTP errors handled in the code:
 
 ---
 
+## Running locally (Windows PowerShell)
+
+### Option A — Real Firestore (requires your own credentials)
+Set environment variable to your service account JSON. Do NOT commit this file.
+
+```powershell
+$env:FIREBASE_CREDENTIALS = "C:\\path\\to\\your\\service-account.json"
+# optional
+$env:PORT = "8080"
+
+cd "C:\\Users\\Bruker\\OneDrive - NTNU\\semester 4\\Cloud Technologies\\assignment-2"
+go run .\main.go
+```
+
+### Option B — Firestore Emulator (no credentials needed)
+Run the Firestore emulator locally and set its host; the service will connect without keys.
+
+```powershell
+# Example host; adapt to your emulator
+$env:FIRESTORE_EMULATOR_HOST = "localhost:8081"
+
+cd "C:\\Users\\Bruker\\OneDrive - NTNU\\semester 4\\Cloud Technologies\\assignment-2"
+go run .\main.go
+```
+
+### Quick sanity checks
+Open in browser:
+
+- Homepage: http://localhost:8080/
+- Status: http://localhost:8080/dashboard/v1/status/
+
+Use a REST client (or Invoke-RestMethod) for registrations/webhooks.
+
+---
+
 ##  Deployment
 
 ### Webhook site:
@@ -520,8 +555,8 @@ The focus of the tests has been to:
 The tests are written using Go’s built-in `testing` package, along with `assert` for clear and expressive validation.
 
 #### Example command to run the tests:
-```bash
-go test 
+```powershell
+go test
 ```
 
 The tests are located in the `testing_Handler` folder and cover the following components:
@@ -530,6 +565,12 @@ The tests are located in the `testing_Handler` folder and cover the following co
 - `status_Handler`
 
 These tests help ensure the reliability of the system by catching errors early and supporting robust, stable operation.
+
+---
+## Security notes
+- Service account JSON files are sensitive. Store them outside the repository and reference via env vars.
+- In the portfolio ZIP, credentials are intentionally excluded.
+- Prefer the Firestore emulator for development to avoid key management.
 
 ---
 ##  Details/specifications

@@ -1,13 +1,10 @@
-/.DS_Store
-assignment-2-ddecb-firebase-adminsdk-fbsvc-a5351324e0.json
+# Ignore sensitive credentials and keys
+*firebase-adminsdk*.json
+service-account*.json
+*.pem
+*.key
+# OS/editor noise
+.DS_Store
+Thumbs.db
 .idea/
-# Default ignored files
-/shelf/
-/workspace.xml
-# Editor-based HTTP Client requests
-/httpRequests/
-# Datasource local storage ignored files
-/dataSources/
-/dataSources.local.xml
-
-
+.vscode/

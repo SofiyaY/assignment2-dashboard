@@ -24,9 +24,24 @@ func main() {
 
 	// Firebase initialisation
 	ctx = context.Background()
-
-	opt := option.WithCredentialsFile("./assignment-2-ddecb-firebase-adminsdk-fbsvc-a5351324e0.json")
-	app, err := firebase.NewApp(ctx, nil, opt)
+	// Credentials: prefer env vars; allow emulator without creds
+	credPath := os.Getenv("FIREBASE_CREDENTIALS")
+	if credPath == "" {
+		credPath = os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
+	}
+	var app *firebase.App
+	var err error
+	if os.Getenv("FIRESTORE_EMULATOR_HOST") != "" && credPath == "" {
+		// Connect to Firestore emulator without credentials
+		app, err = firebase.NewApp(ctx, nil)
+	} else {
+		if credPath == "" {
+			log.Println("FIREBASE_CREDENTIALS/GOOGLE_APPLICATION_CREDENTIALS not set. Please set to your service account JSON path.")
+			return
+		}
+		opt := option.WithCredentialsFile(credPath)
+		app, err = firebase.NewApp(ctx, nil, opt)
+	}
 	if err != nil {
 		log.Printf("error initializing app: %v", err)
 		return
